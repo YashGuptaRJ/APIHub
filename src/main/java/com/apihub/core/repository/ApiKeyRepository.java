@@ -1,0 +1,32 @@
+
+package com.apihub.core.repository;
+
+import java.util.List;
+import java.util.Optional;
+
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import com.apihub.core.entity.ApiKey;
+
+public interface ApiKeyRepository extends JpaRepository<ApiKey, Long> {
+
+	//kisi subscription se linked API Keys fetch karega.
+    List<ApiKey> findBySubscriptionId(Long subscriptionId);
+
+    
+    //API Key ko uski unique value se search karega.
+    Optional<ApiKey> findByKeyValue(String keyValue);
+    
+    
+    @Query("""
+    	    SELECT a FROM ApiKey a
+    	    JOIN FETCH a.subscription s
+    	    JOIN FETCH s.user
+    	    WHERE a.id = :apiKeyId
+    	""")
+    	Optional<ApiKey> findByIdWithSubscriptionAndUser(
+    	        @Param("apiKeyId") Long apiKeyId);
+}
+
