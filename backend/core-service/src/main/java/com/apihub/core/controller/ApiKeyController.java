@@ -16,49 +16,57 @@ import com.apihub.core.service.ApiKeyService;
 @RequestMapping("/api/keys")
 public class ApiKeyController {
 
-        private final ApiKeyService apiKeyService;
+	private final ApiKeyService apiKeyService;
 
-     
-        public ApiKeyController(ApiKeyService apiKeyService) {
-                  this.apiKeyService = apiKeyService;
-               }
-        
+	public ApiKeyController(ApiKeyService apiKeyService) {
+		this.apiKeyService = apiKeyService;
+	}
 
-    @PostMapping("/generate/{subscriptionId}")
-    @PreAuthorize("hasRole('USER')")
-               public ResponseEntity<ApiKey> generateApiKey( @PathVariable Long subscriptionId) {
+	@PostMapping("/generate/{subscriptionId}")
+	@PreAuthorize("hasRole('USER')")
+	public ResponseEntity<ApiKey> generateApiKey(@PathVariable Long subscriptionId) {
 
-                   Authentication authentication =  SecurityContextHolder.getContext().getAuthentication();
-                            String userEmail = authentication.getName();
-                               ApiKey apiKey = apiKeyService.generateApiKey(subscriptionId, userEmail);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String userEmail = authentication.getName();
+		ApiKey apiKey = apiKeyService.generateApiKey(subscriptionId, userEmail);
 
-                    return ResponseEntity.ok(apiKey);
-               }
-    
-    @GetMapping("/{subscriptionId}")
-    @PreAuthorize("hasRole('USER')")
-               public  ResponseEntity<List<ApiKey>> getMyApiKeys(@PathVariable Long subscriptionId) {
+		return ResponseEntity.ok(apiKey);
+	}
 
-                Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+	@GetMapping("/{subscriptionId}")
+	@PreAuthorize("hasRole('USER')")
+	public ResponseEntity<List<ApiKey>> getMyApiKeys(@PathVariable Long subscriptionId) {
 
-                             String userEmail = authentication.getName();
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-                         List<ApiKey> apiKeys =  apiKeyService.getMyApiKeys(subscriptionId, userEmail);
+		String userEmail = authentication.getName();
 
-                 return ResponseEntity.ok(apiKeys);
-          }
-    
+		List<ApiKey> apiKeys = apiKeyService.getMyApiKeys(subscriptionId, userEmail);
 
-    @PutMapping("/{apiKeyId}/deactivate")
-    @PreAuthorize("hasRole('USER')")
-           public ResponseEntity<String> deactivateApiKey(@PathVariable Long apiKeyId) {
-  
-    	Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-                      String userEmail = authentication.getName();
-                        apiKeyService.deactivateApiKey(apiKeyId, userEmail);
+		return ResponseEntity.ok(apiKeys);
+	}
 
-                      return ResponseEntity.ok("API Key deactivated successfully");
-            }
+	@PutMapping("/{apiKeyId}/deactivate")
+	@PreAuthorize("hasRole('USER')")
+	public ResponseEntity<String> deactivateApiKey(@PathVariable Long apiKeyId) {
 
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+		String userEmail = authentication.getName();
+		apiKeyService.deactivateApiKey(apiKeyId, userEmail);
+
+		return ResponseEntity.ok("API Key deactivated successfully");
+	}
+
+	@PostMapping("/validate")
+	public ResponseEntity<String> validateApiKey(@RequestParam String key) {
+
+		boolean isValid = apiKeyService.validateApiKey(key);
+
+		if (isValid) {
+			return ResponseEntity.ok("API Key is valid. Access Granted!");
+		}
+
+		return ResponseEntity.badRequest().body("Invalid API Key");
+	}
 
 }

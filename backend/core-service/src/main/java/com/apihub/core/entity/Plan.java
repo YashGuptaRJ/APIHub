@@ -1,6 +1,8 @@
 
 package com.apihub.core.entity;
 
+import java.math.BigDecimal;
+import jakarta.persistence.Column;
 import com.fasterxml.jackson.annotation.JsonIgnore;
 
 import jakarta.persistence.*;
@@ -9,22 +11,26 @@ import jakarta.persistence.*;
 @Table(name = "plans")
 public class Plan {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    private String planName;
+	private String planName;
 
-    private Double price;
+	private Integer requestLimit;
 
-    private Integer requestLimit;
+	private Integer durationDays;
 
-    private Integer durationDays;
+	@Column(nullable = false, precision = 12, scale = 2)
+	private BigDecimal price;
 
-    @JsonIgnore
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "api_id", nullable = false)
-    private Api api;
+	@Column(nullable = false, precision = 12, scale = 2)
+	private BigDecimal extraChargePerThousandRequests;
+
+	@JsonIgnore
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "api_id", nullable = false)
+	private Api api;
 
 	public Long getId() {
 		return id;
@@ -40,14 +46,6 @@ public class Plan {
 
 	public void setPlanName(String planName) {
 		this.planName = planName;
-	}
-
-	public Double getPrice() {
-		return price;
-	}
-
-	public void setPrice(Double price) {
-		this.price = price;
 	}
 
 	public Integer getRequestLimit() {
@@ -74,6 +72,21 @@ public class Plan {
 		this.api = api;
 	}
 
-    // Getters and Setters
-    
+	public BigDecimal getPrice() {
+		return price;
+	}
+
+	public void setPrice(BigDecimal price) {
+		this.price = price;
+	}
+
+	public BigDecimal getExtraChargePerThousandRequests() {
+		return extraChargePerThousandRequests;
+	}
+
+	public void setExtraChargePerThousandRequests(BigDecimal extraChargePerThousandRequests) {
+		this.extraChargePerThousandRequests = extraChargePerThousandRequests;
+	}
+	// Getters and Setters
+
 }

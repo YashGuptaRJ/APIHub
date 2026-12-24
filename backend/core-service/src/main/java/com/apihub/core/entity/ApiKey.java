@@ -2,6 +2,7 @@
 package com.apihub.core.entity;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 import jakarta.persistence.*;
 import com.fasterxml.jackson.annotation.JsonIgnore;
@@ -10,21 +11,25 @@ import com.fasterxml.jackson.annotation.JsonIgnore;
 @Table(name = "api_keys")
 public class ApiKey {
 
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
+	private Long id;
 
-    @Column(unique = true, nullable = false)
-    private String keyValue;
+	@Column(unique = true, nullable = false)
+	private String keyValue;
 
-    private String status;
+	private String status;
 
-    private LocalDateTime createdAt;
+	private LocalDateTime createdAt;
 
-    @JsonIgnore
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "subscription_id", nullable = false)
-    private Subscription subscription;
+	@JsonIgnore
+	@ManyToOne(fetch = FetchType.LAZY)
+	@JoinColumn(name = "subscription_id", nullable = false)
+	private Subscription subscription;
+
+	@JsonIgnore
+	@OneToMany(mappedBy = "apiKey", cascade = CascadeType.ALL)
+	private List<ApiUsageLog> usageLogs;
 
 	public Long getId() {
 		return id;
@@ -66,6 +71,6 @@ public class ApiKey {
 		this.subscription = subscription;
 	}
 
-    // Generate Getters and Setters
-    
+	// Generate Getters and Setters
+
 }

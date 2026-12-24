@@ -1,6 +1,6 @@
 
-
 package com.apihub.core.config;
+
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -18,78 +18,64 @@ import jakarta.servlet.http.HttpServletResponse;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+	private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
-        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-    }
-    
-    @Bean
-    public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(
-            JwtAuthenticationFilter filter) {
+	public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+		this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+	}
 
-        FilterRegistrationBean<JwtAuthenticationFilter> registration =
-                new FilterRegistrationBean<>(filter);
+	@Bean
+	public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(JwtAuthenticationFilter filter) {
 
-        registration.setEnabled(false);
+		FilterRegistrationBean<JwtAuthenticationFilter> registration = new FilterRegistrationBean<>(filter);
 
-        return registration;
-    }
+		registration.setEnabled(false);
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http)
-            throws Exception {
+		return registration;
+	}
 
-        http
-            .csrf(csrf -> csrf.disable())
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-            .sessionManagement(session -> session
-                .sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
+		http.csrf(csrf -> csrf.disable())
 
-            .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/auth/**", "/api/health").permitAll()
-                .anyRequest().authenticated()
-            )
+				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-            .exceptionHandling(exception -> exception
+				.authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/**", "/api/health", "/api/keys/validate")
+						.permitAll().anyRequest().authenticated())
 
-                .authenticationEntryPoint((request, response, authException) -> {
-                    System.out.println(">>> AUTHENTICATION ENTRY POINT EXECUTED");
-                    System.out.println(">>> REASON: " + authException.getMessage());
- 
-                    
-                    System.out.println("AUTH AT ENTRY POINT: " +
-                            org.springframework.security.core.context.SecurityContextHolder
-                                .getContext().getAuthentication());
-                    
-                    
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    response.setContentType("text/plain");
-                    response.getWriter().write("Unauthorized");
-                })
+				.exceptionHandling(exception -> exception
 
-                .accessDeniedHandler((request, response, accessDeniedException) -> {
-                    System.out.println(">>> ACCESS DENIED HANDLER EXECUTED");
-                    accessDeniedException.printStackTrace();
+						.authenticationEntryPoint((request, response, authException) -> {
+							System.out.println(">>> AUTHENTICATION ENTRY POINT EXECUTED");
+							System.out.println(">>> REASON: " + authException.getMessage());
 
-                    System.out.println("AUTH AT ACCESS DENIED: " +
-                    	    org.springframework.security.core.context.SecurityContextHolder
-                    	        .getContext().getAuthentication());
-                    
-                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                    response.setContentType("text/plain");
-                    response.getWriter().write("Access Denied");
+							System.out.println("AUTH AT ENTRY POINT: "
+									+ org.springframework.security.core.context.SecurityContextHolder.getContext()
+											.getAuthentication());
 
-                    System.out.println(">>> RESPONSE STATUS: " + response.getStatus());
-                })
-            )
+							response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+							response.setContentType("text/plain");
+							response.getWriter().write("Unauthorized");
+						})
 
-            .addFilterBefore(
-                jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class
-            );
+						.accessDeniedHandler((request, response, accessDeniedException) -> {
+							System.out.println(">>> ACCESS DENIED HANDLER EXECUTED");
+							accessDeniedException.printStackTrace();
 
-        return http.build();
-    }
+							System.out.println("AUTH AT ACCESS DENIED: "
+									+ org.springframework.security.core.context.SecurityContextHolder.getContext()
+											.getAuthentication());
+
+							response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+							response.setContentType("text/plain");
+							response.getWriter().write("Access Denied");
+
+							System.out.println(">>> RESPONSE STATUS: " + response.getStatus());
+						}))
+
+				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
+		return http.build();
+	}
 }
