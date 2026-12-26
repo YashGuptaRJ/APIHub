@@ -1,6 +1,7 @@
-
 package com.apihub.core.exception;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.AccessDeniedException;
@@ -10,51 +11,48 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
-    // Handles role-based access errors
-    @ExceptionHandler(AccessDeniedException.class)
-    public ResponseEntity<String> handleAccessDeniedException(
-            AccessDeniedException ex) {
+	private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
-    	System.out.println(">>> ACCESS DENIED EXCEPTION HANDLER EXECUTED");
-        System.out.println(">>> EXCEPTION: " + ex.getClass().getName());
-        
-        return ResponseEntity
-                .status(HttpStatus.FORBIDDEN)
-                .body("Access Denied");
-    }
+	// 403 - Access denied
+	@ExceptionHandler(AccessDeniedException.class)
+	public ResponseEntity<String> handleAccessDeniedException(AccessDeniedException ex) {
 
-    // Handles other runtime exceptions
-    @ExceptionHandler(RuntimeException.class)
-    public ResponseEntity<String> handleRuntimeException(
-            RuntimeException ex) {
+		return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access Denied");
+	}
 
-    	   System.out.println(">>> RUNTIME EXCEPTION HANDLER EXECUTED");
-    	    System.out.println(">>> EXCEPTION: " + ex.getClass().getName());
-    	
+	// 404 - Resource not found
+	@ExceptionHandler(ApiNotFoundException.class)
+	public ResponseEntity<String> handleApiNotFound(ApiNotFoundException ex) {
 
-        return ResponseEntity
-                .status(HttpStatus.UNAUTHORIZED)
-                .body(ex.getMessage());
-    }
-    
-    
-    @ExceptionHandler(ApiStatusException.class)
-    public ResponseEntity<String> handleApiStatus(ApiStatusException ex) {
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
+	}
 
-        return ResponseEntity
-                .status(HttpStatus.BAD_REQUEST)
-                .body(ex.getMessage());
-    }
-    
-    
-    @ExceptionHandler(ApiNotFoundException.class)
-    public ResponseEntity<String> handleApiNotFound(ApiNotFoundException ex) {
+	// 409 - Resource conflict
+	@ExceptionHandler(ConflictException.class)
+	public ResponseEntity<String> handleConflict(ConflictException ex) {
 
-        return ResponseEntity
-                .status(HttpStatus.NOT_FOUND)
-                .body(ex.getMessage());
-    }
-    
-    
-    
+		return ResponseEntity.status(HttpStatus.CONFLICT).body(ex.getMessage());
+	}
+
+	// 400 - Invalid request
+	@ExceptionHandler(BadRequestException.class)
+	public ResponseEntity<String> handleBadRequest(BadRequestException ex) {
+
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+	}
+
+	@ExceptionHandler(ApiStatusException.class)
+	public ResponseEntity<String> handleApiStatus(ApiStatusException ex) {
+
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+	}
+
+	// 500 - Unexpected server error
+	@ExceptionHandler(RuntimeException.class)
+	public ResponseEntity<String> handleRuntimeException(RuntimeException ex) {
+
+		logger.error("Unexpected application error", ex);
+
+		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected server error occurred");
+	}
 }

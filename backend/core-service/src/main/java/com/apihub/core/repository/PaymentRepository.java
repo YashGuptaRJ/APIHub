@@ -1,29 +1,35 @@
+
 package com.apihub.core.repository;
 
 import java.util.List;
 import java.util.Optional;
 
+import jakarta.persistence.LockModeType;
+
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import com.apihub.core.entity.Payment;
 
 public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
-	// invoice ke saare payment attempts.
-	List<Payment> findByInvoiceId(Long invoiceId);
+    List<Payment> findByInvoiceId(Long invoiceId);
 
-	// internal payment reference se payment search
-	Optional<Payment> findByPaymentReference(String paymentReference);
+    Optional<Payment> findByPaymentReference(String paymentReference);
 
-	// SUCCESS, FAILED ya INITIATED payments.
-	List<Payment> findByStatus(String status);
+    List<Payment> findByStatus(String status);
 
-	// Razorpay order se payment search
-	Optional<Payment> findByGatewayOrderId(String gatewayOrderId);
+    Optional<Payment> findByGatewayOrderId(String gatewayOrderId);
 
-	//Spring Data JPA automatically SQL existence check  karega.
-	boolean existsByInvoiceIdAndStatus(Long invoiceId, String status);
+    boolean existsByInvoiceIdAndStatus(Long invoiceId, String status);
 
-	// Find payment using idempotency key
-	Optional<Payment> findByIdempotencyKey(String idempotencyKey);
+    Optional<Payment> findByIdempotencyKey(String idempotencyKey);
+
+    // Lock payment row during status updates
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Payment p WHERE p.id = :paymentId")
+    Optional<Payment> findByIdWithLock(
+            @Param("paymentId") Long paymentId);
 }

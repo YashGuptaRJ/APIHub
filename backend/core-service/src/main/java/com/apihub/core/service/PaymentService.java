@@ -1,5 +1,8 @@
 package com.apihub.core.service;
-
+import com.apihub.core.exception.BadRequestException;
+import org.springframework.security.access.AccessDeniedException;
+import com.apihub.core.exception.ApiNotFoundException;
+import com.apihub.core.exception.ConflictException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
@@ -27,18 +30,18 @@ public class PaymentService {
 	public Payment initiatePayment(Long invoiceId, String userEmail, String idempotencyKey) {
 
 		if (idempotencyKey == null || idempotencyKey.isBlank()) {
-			throw new RuntimeException("Idempotency key is required");
+			throw new BadRequestException("Idempotency key is required");
 		}
 
 		if (idempotencyKey.length() > 100) {
-			throw new RuntimeException("Idempotency key cannot exceed 100 characters");
+			throw new BadRequestException("Idempotency key cannot exceed 100 characters");
 		}
 
 		Invoice invoice = invoiceRepository.findByIdWithLock(invoiceId)
-				.orElseThrow(() -> new RuntimeException("Invoice not found"));
+			    .orElseThrow(() -> new ApiNotFoundException("Invoice not found"));
 
 		if (!invoice.getSubscription().getUser().getEmail().equals(userEmail)) {
-			throw new RuntimeException("Access denied");
+			throw new AccessDeniedException("Access denied");
 		}
 
 		// Check whether this request was already processed
@@ -49,18 +52,18 @@ public class PaymentService {
 			Payment payment = existingPayment.get();
 
 			if (!payment.getInvoice().getId().equals(invoiceId)) {
-				throw new RuntimeException("Idempotency key has already been used for another invoice");
+				throw new ConflictException("Idempotency key has already been used for another invoice");
 			}
 
 			return payment;
 		}
 
 		if ("PAID".equalsIgnoreCase(invoice.getStatus())) {
-			throw new RuntimeException("Invoice is already paid");
+			throw new ConflictException("Invoice is already paid");
 		}
 
 		if (paymentRepository.existsByInvoiceIdAndStatus(invoiceId, "INITIATED")) {
-			throw new RuntimeException("A payment is already in progress for this invoice");
+			throw new ConflictException("A payment is already in progress for this invoice");
 		}
 
 		Payment payment = new Payment();
@@ -79,10 +82,10 @@ public class PaymentService {
 	public List<Payment> getMyPayments(Long invoiceId, String userEmail) {
 
 		Invoice invoice = invoiceRepository.findById(invoiceId)
-				.orElseThrow(() -> new RuntimeException("Invoice not found"));
+				  .orElseThrow(() -> new ApiNotFoundException("Invoice not found"));
 
 		if (!invoice.getSubscription().getUser().getEmail().equals(userEmail)) {
-			throw new RuntimeException("Access denied");
+			throw new AccessDeniedException("Access denied");
 		}
 
 		return paymentRepository.findByInvoiceId(invoiceId);
@@ -92,13 +95,13 @@ public class PaymentService {
 	@Transactional
 	public Payment markPaymentSuccessful(Long paymentId, String userEmail) {
 
-		Payment payment = paymentRepository.findById(paymentId)
-				.orElseThrow(() -> new RuntimeException("Payment not found"));
+		Payment payment = paymentRepository.findByIdWithLock(paymentId)
+		        .orElseThrow(() -> new ApiNotFoundException("Payment not found"));
 
 		Invoice invoice = payment.getInvoice();
 
 		if (!invoice.getSubscription().getUser().getEmail().equals(userEmail)) {
-			throw new RuntimeException("Access denied");
+			throw new AccessDeniedException("Access denied");
 		}
 
 		// Repeated success request is idempotent
@@ -107,11 +110,11 @@ public class PaymentService {
 		}
 
 		if (!"INITIATED".equalsIgnoreCase(payment.getStatus())) {
-			throw new RuntimeException("Payment cannot be marked successful");
+			throw new ConflictException("Payment cannot be marked successful");
 		}
 
 		if ("PAID".equalsIgnoreCase(invoice.getStatus())) {
-			throw new RuntimeException("Invoice is already paid");
+			throw new ConflictException("Invoice is already paid");
 		}
 
 		LocalDateTime now = LocalDateTime.now();
@@ -132,13 +135,13 @@ public class PaymentService {
 	@Transactional
 	public Payment markPaymentFailed(Long paymentId, String userEmail, String failureReason) {
 
-		Payment payment = paymentRepository.findById(paymentId)
-				.orElseThrow(() -> new RuntimeException("Payment not found"));
-
+		Payment payment = paymentRepository.findByIdWithLock(paymentId)
+		        .orElseThrow(() -> new ApiNotFoundException("Payment not found"));
+		
 		Invoice invoice = payment.getInvoice();
 
 		if (!invoice.getSubscription().getUser().getEmail().equals(userEmail)) {
-			throw new RuntimeException("Access denied");
+			throw new AccessDeniedException("Access denied");
 		}
 
 		if ("FAILED".equalsIgnoreCase(payment.getStatus())) {
@@ -146,9 +149,9 @@ public class PaymentService {
 		}
 
 		if (!"INITIATED".equalsIgnoreCase(payment.getStatus())) {
-			throw new RuntimeException("Payment cannot be marked failed");
+		    throw new ConflictException("Payment cannot be marked failed");
 		}
-
+		
 		payment.setStatus("FAILED");
 		payment.setFailureReason(failureReason);
 
