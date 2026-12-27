@@ -10,6 +10,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.apihub.core.dto.UsageBillResponse;
 import com.apihub.core.entity.Invoice;
 import com.apihub.core.entity.Subscription;
+import com.apihub.core.exception.ConflictException;
 import com.apihub.core.repository.InvoiceRepository;
 import com.apihub.core.repository.SubscriptionRepository;
 import java.util.List;
@@ -55,7 +56,7 @@ public class InvoiceService {
                         subscriptionId, periodStart, periodEnd);
 
         if (invoiceExists) {
-            throw new RuntimeException(
+            throw new ConflictException(
                     "Invoice already exists for this billing period");
         }
 

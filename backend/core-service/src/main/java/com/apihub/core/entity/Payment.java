@@ -24,8 +24,10 @@ public class Payment {
 	@Column(nullable = false, unique = true, length = 100)
 	private String idempotencyKey;
 
+	@Column(unique = true)
 	private String gatewayOrderId;
 
+	@Column(unique = true)
 	private String gatewayPaymentId;
 
 	@Column(nullable = false, precision = 10, scale = 2)

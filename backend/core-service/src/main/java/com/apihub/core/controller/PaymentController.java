@@ -59,7 +59,7 @@ public class PaymentController {
 	@PutMapping("/{paymentId}/fail")
 	@PreAuthorize("hasRole('USER')")
 	public ResponseEntity<PaymentResponse> markPaymentFailed(@PathVariable Long paymentId,
-			@RequestParam String failureReason, Authentication authentication) {
+			@RequestParam(name = "failureReason", required = false) String failureReason, Authentication authentication) {
 
 		Payment payment = paymentService.markPaymentFailed(paymentId, authentication.getName(), failureReason);
 

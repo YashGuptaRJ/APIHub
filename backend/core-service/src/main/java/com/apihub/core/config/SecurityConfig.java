@@ -1,4 +1,3 @@
-
 package com.apihub.core.config;
 
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
@@ -41,8 +40,9 @@ public class SecurityConfig {
 
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-				.authorizeHttpRequests(auth -> auth.requestMatchers("/api/auth/**", "/api/health", "/api/keys/validate")
-						.permitAll().anyRequest().authenticated())
+				.authorizeHttpRequests(
+						auth -> auth.requestMatchers("/api/auth/**", "/api/health", "/api/keys/validate", "/gateway/**")
+								.permitAll().anyRequest().authenticated())
 
 				.exceptionHandling(exception -> exception
 

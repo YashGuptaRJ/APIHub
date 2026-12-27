@@ -44,4 +44,19 @@ public interface ApiKeyRepository extends JpaRepository<ApiKey, Long> {
 			""")
 	Optional<ApiKey> findByKeyValueWithSubscriptionAndPlan(@Param("keyValue") String keyValue);
 
+
+
+	// Gateway ke liye API Key + Subscription + User + Plan + API fetch karega.
+	@Query("""
+			    SELECT a FROM ApiKey a
+			    JOIN FETCH a.subscription s
+			    JOIN FETCH s.user
+			    JOIN FETCH s.plan p
+			    JOIN FETCH p.api
+			    WHERE a.keyValue = :keyValue
+			""")
+	Optional<ApiKey> findByKeyValueWithSubscriptionPlanAndApi(
+			@Param("keyValue") String keyValue);
+
+
 }

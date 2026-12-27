@@ -20,6 +20,16 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access Denied");
 	}
 
+
+	// 401 - Unauthorized
+	@ExceptionHandler(UnauthorizedException.class)
+	public ResponseEntity<String> handleUnauthorized(UnauthorizedException ex) {
+
+		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ex.getMessage());
+	}
+
+
+
 	// 404 - Resource not found
 	@ExceptionHandler(ApiNotFoundException.class)
 	public ResponseEntity<String> handleApiNotFound(ApiNotFoundException ex) {

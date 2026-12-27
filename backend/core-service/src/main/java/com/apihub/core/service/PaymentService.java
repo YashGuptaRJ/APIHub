@@ -135,9 +135,17 @@ public class PaymentService {
 	@Transactional
 	public Payment markPaymentFailed(Long paymentId, String userEmail, String failureReason) {
 
+		if (failureReason == null || failureReason.isBlank()) {
+			throw new BadRequestException("Failure reason is required");
+		}
+
+		if (failureReason.length() > 500) {
+			throw new BadRequestException("Failure reason cannot exceed 500 characters");
+		}
+
 		Payment payment = paymentRepository.findByIdWithLock(paymentId)
-		        .orElseThrow(() -> new ApiNotFoundException("Payment not found"));
-		
+				.orElseThrow(() -> new ApiNotFoundException("Payment not found"));
+
 		Invoice invoice = payment.getInvoice();
 
 		if (!invoice.getSubscription().getUser().getEmail().equals(userEmail)) {
@@ -149,9 +157,9 @@ public class PaymentService {
 		}
 
 		if (!"INITIATED".equalsIgnoreCase(payment.getStatus())) {
-		    throw new ConflictException("Payment cannot be marked failed");
+			throw new ConflictException("Payment cannot be marked failed");
 		}
-		
+
 		payment.setStatus("FAILED");
 		payment.setFailureReason(failureReason);
 

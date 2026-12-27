@@ -1,4 +1,5 @@
 package com.apihub.core.service;
+
 import com.apihub.core.service.ApiKeyService;
 import com.apihub.core.dto.UsageBillResponse;
 import com.apihub.core.entity.Subscription;
@@ -15,31 +16,28 @@ import com.apihub.core.repository.ApiUsageLogRepository;
 import com.apihub.core.repository.ApiKeyRepository;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
+
 @Service
 public class ApiUsageLogService {
 
-    private final ApiUsageLogRepository usageLogRepository;
-    private final ApiKeyRepository apiKeyRepository;
-    private final ApiKeyService apiKeyService;
-    private final SubscriptionRepository subscriptionRepository;
+	private final ApiUsageLogRepository usageLogRepository;
+	private final ApiKeyRepository apiKeyRepository;
+	private final ApiKeyService apiKeyService;
+	private final SubscriptionRepository subscriptionRepository;
 
-    public ApiUsageLogService(
-            ApiUsageLogRepository usageLogRepository,
-            ApiKeyRepository apiKeyRepository,
-            ApiKeyService apiKeyService,
-            SubscriptionRepository subscriptionRepository
-) {
+	public ApiUsageLogService(ApiUsageLogRepository usageLogRepository, ApiKeyRepository apiKeyRepository,
+			ApiKeyService apiKeyService, SubscriptionRepository subscriptionRepository) {
 
-        this.usageLogRepository = usageLogRepository;
-        this.apiKeyRepository = apiKeyRepository;
-        this.apiKeyService= apiKeyService;
-        this.subscriptionRepository=subscriptionRepository;
-    }
+		this.usageLogRepository = usageLogRepository;
+		this.apiKeyRepository = apiKeyRepository;
+		this.apiKeyService = apiKeyService;
+		this.subscriptionRepository = subscriptionRepository;
+	}
 
-    //1. API Key search hogi.
-   // 2. Endpoint aur request status set hoga.
-   //3. Current timestamp save hoga.
-   // 4. Usage record database mein store hoga.
+	// 1. API Key search hogi.
+	// 2. Endpoint aur request status set hoga.
+	// 3. Current timestamp save hoga.
+	// 4. Usage record database mein store hoga.
 
 //    public ApiUsageLog logApiUsage(String keyValue, String endpoint, String status) {
 //
@@ -60,171 +58,165 @@ public class ApiUsageLogService {
 //    }
 //
 
-    /*- Pehle API Key validate hogi.
-- Current requests count honge.
-- Plan ki request limit check hogi.
-- Limit cross hone par request reject hogi.
-- Limit ke andar hone par usage log save hoga.*/
+	/*- Pehle API Key validate hogi.
+	- Current requests count honge.
+	- Plan ki request limit check hogi.
+	- Limit cross hone par request reject hogi.
+	- Limit ke andar hone par usage log save hoga.*/
 
-     public ApiUsageLog logApiUsage( String keyValue, String endpoint, String status) {
+	public ApiUsageLog logApiUsage(String keyValue, String endpoint, String status) {
 
-        // Validate API Key and Subscription
-        apiKeyService.validateApiKey(keyValue);
+		// Validate API Key and Subscription
+		apiKeyService.validateApiKey(keyValue);
 
-        // Fetch API Key with Subscription and Plan
-        ApiKey apiKey = apiKeyRepository
-                .findByKeyValueWithSubscriptionAndPlan(keyValue)
-                .orElseThrow(() -> new RuntimeException("API Key not found"));
+		// Fetch API Key with Subscription and Plan
+		ApiKey apiKey = apiKeyRepository.findByKeyValueWithSubscriptionAndPlan(keyValue)
+				.orElseThrow(() -> new RuntimeException("API Key not found"));
 
-        // Get current request count
-        long currentRequests =
-                usageLogRepository.countByApiKeySubscriptionId(  apiKey.getSubscription().getId());
+		// Get current request count
+		long currentRequests = usageLogRepository.countByApiKeySubscriptionId(apiKey.getSubscription().getId());
 
-        // Get plan request limit
+		// Get plan request limit
 //        long requestLimit =
 //                apiKey.getSubscription().getPlan().getRequestLimit();
 
-        // Check request limit
+		// Check request limit
 //        if (currentRequests >= requestLimit) {
 //            throw new RuntimeException("API Request Limit Exceeded");
 //        }
 
+		// Save usage log
+		ApiUsageLog usageLog = new ApiUsageLog();
+		usageLog.setEndpoint(endpoint);
+		usageLog.setRequestTime(LocalDateTime.now());
+		usageLog.setStatus(status);
+		usageLog.setApiKey(apiKey);
 
+		return usageLogRepository.save(usageLog);
+	}
 
-        // Save usage log
-        ApiUsageLog usageLog = new ApiUsageLog();
-        usageLog.setEndpoint(endpoint);
-        usageLog.setRequestTime(LocalDateTime.now());
-        usageLog.setStatus(status);
-        usageLog.setApiKey(apiKey);
+	public ApiUsageLog logApiUsage(ApiKey apiKey, String endpoint, String status) {
 
-        return usageLogRepository.save(usageLog);
-    }
+		ApiUsageLog usageLog = new ApiUsageLog();
 
-         public List<ApiUsageLog> getUsageHistory(Long apiKeyId, String userEmail) {
+		usageLog.setEndpoint(endpoint);
+		usageLog.setRequestTime(LocalDateTime.now());
+		usageLog.setStatus(status);
+		usageLog.setApiKey(apiKey);
 
-                   ApiKey apiKey = apiKeyRepository.findByIdWithSubscriptionAndUser(apiKeyId)
-                                                   .orElseThrow(() -> new RuntimeException("API Key not found"));
+		return usageLogRepository.save(usageLog);
+	}
 
-          if (!apiKey.getSubscription().getUser().getEmail().equals(userEmail)) {
-                          throw new RuntimeException("You are not the owner of this API Key");
-                                                                                                }
+	public List<ApiUsageLog> getUsageHistory(Long apiKeyId, String userEmail) {
 
-           return usageLogRepository.findByApiKeyId(apiKeyId);}
+		ApiKey apiKey = apiKeyRepository.findByIdWithSubscriptionAndUser(apiKeyId)
+				.orElseThrow(() -> new RuntimeException("API Key not found"));
 
+		if (!apiKey.getSubscription().getUser().getEmail().equals(userEmail)) {
+			throw new RuntimeException("You are not the owner of this API Key");
+		}
 
+		return usageLogRepository.findByApiKeyId(apiKeyId);
+	}
 
-         public long getTotalRequests(Long apiKeyId, String userEmail) {
+	public long getTotalRequests(Long apiKeyId, String userEmail) {
 
-        // First verify API Key ownership
-        ApiKey apiKey = apiKeyRepository.findByIdWithSubscriptionAndUser(apiKeyId)
-                                        .orElseThrow(() -> new RuntimeException("API Key not found"));
+		// First verify API Key ownership
+		ApiKey apiKey = apiKeyRepository.findByIdWithSubscriptionAndUser(apiKeyId)
+				.orElseThrow(() -> new RuntimeException("API Key not found"));
 
-        if (!apiKey.getSubscription().getUser().getEmail().equals(userEmail)) {
-            throw new RuntimeException("You are not the owner of this API Key");
-        }
+		if (!apiKey.getSubscription().getUser().getEmail().equals(userEmail)) {
+			throw new RuntimeException("You are not the owner of this API Key");
+		}
 
-        // Count total requests
-        return usageLogRepository.countByApiKeyId(apiKeyId);
-    }
+		// Count total requests
+		return usageLogRepository.countByApiKeyId(apiKeyId);
+	}
 
+	public long getSuccessfulRequests(Long apiKeyId, String userEmail) {
 
+		verifyApiKeyOwnership(apiKeyId, userEmail);
 
+		return usageLogRepository.countByApiKeyIdAndStatus(apiKeyId, "SUCCESS");
+	}
 
-         public long getSuccessfulRequests(Long apiKeyId, String userEmail) {
+	public long getFailedRequests(Long apiKeyId, String userEmail) {
 
-        verifyApiKeyOwnership(apiKeyId, userEmail);
+		verifyApiKeyOwnership(apiKeyId, userEmail);
 
-        return usageLogRepository.countByApiKeyIdAndStatus(apiKeyId, "SUCCESS");
-    }
+		return usageLogRepository.countByApiKeyIdAndStatus(apiKeyId, "FAILED");
+	}
 
+	private void verifyApiKeyOwnership(Long apiKeyId, String userEmail) {
 
+		ApiKey apiKey = apiKeyRepository.findByIdWithSubscriptionAndUser(apiKeyId)
+				.orElseThrow(() -> new RuntimeException("API Key not found"));
 
-    public long getFailedRequests(Long apiKeyId, String userEmail) {
+		if (!apiKey.getSubscription().getUser().getEmail().equals(userEmail)) {
+			throw new RuntimeException("You are not the owner of this API Key");
+		}
 
-        verifyApiKeyOwnership(apiKeyId, userEmail);
+	}
 
-        return usageLogRepository.countByApiKeyIdAndStatus(apiKeyId, "FAILED");
-    }
+	public UsageAnalyticsResponse getUsageAnalytics(Long apiKeyId, String userEmail) {
 
+		verifyApiKeyOwnership(apiKeyId, userEmail);
 
+		long totalRequests = usageLogRepository.countByApiKeyId(apiKeyId);
 
-    private void verifyApiKeyOwnership(Long apiKeyId, String userEmail) {
+		long successfulRequests = usageLogRepository.countByApiKeyIdAndStatus(apiKeyId, "SUCCESS");
 
-        ApiKey apiKey = apiKeyRepository.findByIdWithSubscriptionAndUser(apiKeyId)
-                .orElseThrow(() -> new RuntimeException("API Key not found"));
+		long failedRequests = usageLogRepository.countByApiKeyIdAndStatus(apiKeyId, "FAILED");
 
-        if (!apiKey.getSubscription().getUser().getEmail().equals(userEmail)) {
-            throw new RuntimeException("You are not the owner of this API Key");}
+		return new UsageAnalyticsResponse(totalRequests, successfulRequests, failedRequests);
 
-    }
+	}
 
+	public UsageBillResponse calculateUsageBill(Long subscriptionId, String userEmail) {
 
-    public UsageAnalyticsResponse getUsageAnalytics(Long apiKeyId, String userEmail) {
+		// 1. Fetch subscription with Plan and User
+		Subscription subscription = subscriptionRepository.findByIdWithPlan(subscriptionId)
+				.orElseThrow(() -> new RuntimeException("Subscription not found"));
 
-        verifyApiKeyOwnership(apiKeyId, userEmail);
+		// 2. Verify subscription ownership
+		if (!subscription.getUser().getEmail().equals(userEmail)) {
+			throw new RuntimeException("You are not the owner of this subscription");
+		}
 
-        long totalRequests = usageLogRepository.countByApiKeyId(apiKeyId);
+		// 3. Get subscription billing period
+		LocalDateTime periodStart = subscription.getStartDate();
+		LocalDateTime periodEnd = subscription.getEndDate();
 
-        long successfulRequests = usageLogRepository.countByApiKeyIdAndStatus(apiKeyId, "SUCCESS");
+		// 4. Count only successful requests within billing period
+		long totalRequests = usageLogRepository.countBySubscriptionAndStatusAndPeriod(subscriptionId, "SUCCESS",
+				periodStart, periodEnd);
 
-        long failedRequests = usageLogRepository.countByApiKeyIdAndStatus(apiKeyId, "FAILED");
+		// 5. Get plan details
+		BigDecimal planPrice = subscription.getPlan().getPrice();
 
-        return new UsageAnalyticsResponse( totalRequests, successfulRequests, failedRequests);
+		long includedRequests = subscription.getPlan().getRequestLimit();
 
-    }
+		BigDecimal chargeRate = subscription.getPlan().getExtraChargePerThousandRequests();
 
+		// 6. Calculate extra requests
+		long extraRequests = Math.max(0, totalRequests - includedRequests);
 
-          public UsageBillResponse calculateUsageBill(Long subscriptionId, String userEmail) {
+		// 7. Calculate extra charge
+		BigDecimal extraCharge = BigDecimal.ZERO;
 
-    // 1. Fetch subscription with Plan and User
-               Subscription subscription = subscriptionRepository.findByIdWithPlan(subscriptionId)
-            .orElseThrow(() -> new RuntimeException("Subscription not found"));
+		if (extraRequests > 0) {
 
-       //  Verify subscription ownership
-       if (!subscription.getUser().getEmail().equals(userEmail)) {
-               throw new RuntimeException(  "You are not the owner of this subscription");
-                                                                                           }
+			BigDecimal extraRequestBlocks = BigDecimal.valueOf(extraRequests).divide(BigDecimal.valueOf(1000), 0,
+					RoundingMode.CEILING);
 
-       //  Get total requests across all API keys
-          long totalRequests = usageLogRepository.countByApiKeySubscriptionId(subscriptionId);
+			extraCharge = extraRequestBlocks.multiply(chargeRate);
+		}
 
-      // 4. Get plan details
-                BigDecimal planPrice = subscription.getPlan().getPrice();
+		// 8. Calculate total bill
+		BigDecimal totalBill = planPrice.add(extraCharge);
 
-            long includedRequests = subscription.getPlan().getRequestLimit();
-
-            BigDecimal chargeRate = subscription.getPlan().getExtraChargePerThousandRequests();
-
-             // 5. Calculate extra requests
-             long extraRequests = Math.max(0, totalRequests - includedRequests);
-
-           // 6. Calculate extra charge
-               BigDecimal extraCharge = BigDecimal.ZERO;
-
-               if (extraRequests > 0) {
-
-                     BigDecimal extraRequestBlocks = BigDecimal.valueOf(extraRequests)
-                           .divide(BigDecimal.valueOf(1000), 0, RoundingMode.CEILING);
-
-                        extraCharge = extraRequestBlocks.multiply(chargeRate);
-                                                                                  }
-
-                      // 7. Calculate total bill
-                      BigDecimal totalBill = planPrice.add(extraCharge);
-
-                // 8. Return billing response
-              return new UsageBillResponse(
-                     planPrice,
-                     totalRequests,
-                     includedRequests,
-                     extraRequests,
-                     extraCharge,
-                     totalBill
-                                  );
-                                        }
-
-
-
+		// 9. Return billing response
+		return new UsageBillResponse(planPrice, totalRequests, includedRequests, extraRequests, extraCharge, totalBill);
+	}
 
 }

@@ -1,5 +1,3 @@
-
-
 package com.apihub.core.security;
 
 import java.io.IOException;

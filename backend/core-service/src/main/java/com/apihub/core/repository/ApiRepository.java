@@ -19,6 +19,8 @@ public interface ApiRepository extends JpaRepository<Api,Long> {
 	        String category, String status
 	);
 	List<Api> findByProviderId(Long providerId);
-	
+
 	Optional<Api> findByIdAndProviderId(Long id, Long providerId);
+
+	Optional<Api> findByIdAndStatus(Long id, String status);
 }

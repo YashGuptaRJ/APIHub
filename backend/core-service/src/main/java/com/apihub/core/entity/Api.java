@@ -1,4 +1,3 @@
-
 package com.apihub.core.entity;
 
 import jakarta.persistence.*;
