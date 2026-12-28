@@ -1,4 +1,4 @@
-package com.apihub.core.exception;
+﻿package com.apihub.core.exception;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -64,5 +64,18 @@ public class GlobalExceptionHandler {
 		logger.error("Unexpected application error", ex);
 
 		return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An unexpected server error occurred");
+	}
+
+	@ExceptionHandler(BadGatewayException.class)
+	public ResponseEntity<String> handleBadGateway(BadGatewayException ex) {
+
+		return ResponseEntity.status(HttpStatus.BAD_GATEWAY).body(ex.getMessage());
+	}
+
+	// 400 - Invalid argument
+	@ExceptionHandler(IllegalArgumentException.class)
+	public ResponseEntity<String> handleIllegalArgument(IllegalArgumentException ex) {
+
+		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
 	}
 }

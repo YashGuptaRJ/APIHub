@@ -1,4 +1,7 @@
+
 package com.apihub.core.controller;
+
+import java.util.Map;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,11 +18,10 @@ import jakarta.servlet.http.HttpServletRequest;
 @RequestMapping("/gateway")
 public class GatewayController {
 
-	
 	private final GatewayService gatewayService;
 
 	public GatewayController(GatewayService gatewayService) {
-	    this.gatewayService = gatewayService;
+		this.gatewayService = gatewayService;
 	}
 
 	@GetMapping("/{apiId}/**")
@@ -34,17 +36,16 @@ public class GatewayController {
 			endpoint = endpoint.substring(1);
 		}
 
-		return gatewayService.executeGetRequest(apiId, apiKey, endpoint);
+		// Extract query parameters
+		Map<String, String> queryParams = new java.util.LinkedHashMap<>();
+
+		request.getParameterMap().forEach((key, values) -> {
+
+			if (values != null && values.length > 0) {
+				queryParams.put(key, values[0]);
+			}
+		});
+
+		return gatewayService.executeGetRequest(apiId, apiKey, endpoint, queryParams);
 	}
-	
-	    
-	
-	                
-	
-	
-	
-	
-	
-	
-	
 }
