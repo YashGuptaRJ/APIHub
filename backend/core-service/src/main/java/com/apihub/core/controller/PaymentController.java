@@ -1,8 +1,10 @@
+
 package com.apihub.core.controller;
 
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -19,6 +21,9 @@ public class PaymentController {
 
 	private final PaymentService paymentService;
 
+	@Value("${razorpay.key.id}")
+	private String razorpayKeyId;
+
 	public PaymentController(PaymentService paymentService) {
 		this.paymentService = paymentService;
 	}
@@ -30,7 +35,10 @@ public class PaymentController {
 
 		Payment payment = paymentService.initiatePayment(invoiceId, authentication.getName(), idempotencyKey);
 
-		return ResponseEntity.status(HttpStatus.CREATED).body(new PaymentResponse(payment));
+		PaymentResponse response = new PaymentResponse(payment);
+		response.setRazorpayKeyId(razorpayKeyId);
+
+		return ResponseEntity.status(HttpStatus.CREATED).body(response);
 	}
 
 	@GetMapping("/history/{invoiceId}")
@@ -44,24 +52,15 @@ public class PaymentController {
 		return ResponseEntity.ok(payments);
 	}
 
-	// Simulate successful payment
-	@PutMapping("/{paymentId}/success")
+	@PostMapping("/verify/{paymentId}")
 	@PreAuthorize("hasRole('USER')")
-	public ResponseEntity<PaymentResponse> markPaymentSuccessful(@PathVariable Long paymentId,
-			Authentication authentication) {
+	public ResponseEntity<PaymentResponse> verifyPayment(@PathVariable Long paymentId,
+			@RequestParam("razorpay_order_id") String razorpayOrderId,
+			@RequestParam("razorpay_payment_id") String razorpayPaymentId,
+			@RequestParam("razorpay_signature") String razorpaySignature, Authentication authentication) {
 
-		Payment payment = paymentService.markPaymentSuccessful(paymentId, authentication.getName());
-
-		return ResponseEntity.ok(new PaymentResponse(payment));
-	}
-
-	// Simulate failed payment
-	@PutMapping("/{paymentId}/fail")
-	@PreAuthorize("hasRole('USER')")
-	public ResponseEntity<PaymentResponse> markPaymentFailed(@PathVariable Long paymentId,
-			@RequestParam(name = "failureReason", required = false) String failureReason, Authentication authentication) {
-
-		Payment payment = paymentService.markPaymentFailed(paymentId, authentication.getName(), failureReason);
+		Payment payment = paymentService.verifyPayment(paymentId, authentication.getName(), razorpayOrderId,
+				razorpayPaymentId, razorpaySignature);
 
 		return ResponseEntity.ok(new PaymentResponse(payment));
 	}

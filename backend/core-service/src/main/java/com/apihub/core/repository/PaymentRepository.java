@@ -8,8 +8,8 @@ import jakarta.persistence.LockModeType;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
-import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Query;
 
 import com.apihub.core.entity.Payment;
 
@@ -27,9 +27,13 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 
     Optional<Payment> findByIdempotencyKey(String idempotencyKey);
 
-    // Lock payment row during status updates
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT p FROM Payment p WHERE p.id = :paymentId")
     Optional<Payment> findByIdWithLock(
             @Param("paymentId") Long paymentId);
+
+    // Find and lock an existing payment for an invoice
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    Optional<Payment> findFirstByInvoiceIdAndStatusOrderByIdDesc(
+            Long invoiceId, String status);
 }

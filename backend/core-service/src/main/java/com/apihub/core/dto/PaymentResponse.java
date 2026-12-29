@@ -8,6 +8,8 @@ public class PaymentResponse {
 	private Long id;
 	private Long invoiceId;
 	private String paymentReference;
+	private String gatewayOrderId;
+	private String razorpayKeyId;
 	private BigDecimal amount;
 	private String currency;
 	private String status;
@@ -20,6 +22,7 @@ public class PaymentResponse {
 		this.id = payment.getId();
 		this.invoiceId = payment.getInvoice().getId();
 		this.paymentReference = payment.getPaymentReference();
+		this.gatewayOrderId = payment.getGatewayOrderId();
 		this.amount = payment.getAmount();
 		this.currency = payment.getCurrency();
 		this.status = payment.getStatus();
@@ -39,6 +42,14 @@ public class PaymentResponse {
 
 	public String getPaymentReference() {
 		return paymentReference;
+	}
+
+	public String getGatewayOrderId() {
+		return gatewayOrderId;
+	}
+
+	public String getRazorpayKeyId() {
+		return razorpayKeyId;
 	}
 
 	public BigDecimal getAmount() {
@@ -67,5 +78,9 @@ public class PaymentResponse {
 
 	public LocalDateTime getPaidAt() {
 		return paidAt;
+	}
+
+	public void setRazorpayKeyId(String razorpayKeyId) {
+		this.razorpayKeyId = razorpayKeyId;
 	}
 }
