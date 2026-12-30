@@ -20,15 +20,12 @@ public class GlobalExceptionHandler {
 		return ResponseEntity.status(HttpStatus.FORBIDDEN).body("Access Denied");
 	}
 
-
 	// 401 - Unauthorized
 	@ExceptionHandler(UnauthorizedException.class)
 	public ResponseEntity<String> handleUnauthorized(UnauthorizedException ex) {
 
 		return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ex.getMessage());
 	}
-
-
 
 	// 404 - Resource not found
 	@ExceptionHandler(ApiNotFoundException.class)
@@ -77,5 +74,11 @@ public class GlobalExceptionHandler {
 	public ResponseEntity<String> handleIllegalArgument(IllegalArgumentException ex) {
 
 		return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ex.getMessage());
+	}
+
+	@ExceptionHandler(UserNotFoundException.class)
+	public ResponseEntity<String> handleUserNotFound(UserNotFoundException ex) {
+
+		return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ex.getMessage());
 	}
 }

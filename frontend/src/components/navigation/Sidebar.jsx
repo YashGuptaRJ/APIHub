@@ -2,84 +2,113 @@
 import {
   LayoutDashboard,
   Compass,
-  BookOpen,
-  KeyRound,
   CreditCard,
+  KeyRound,
   BarChart3,
+  Star,
   Settings,
-  ShieldCheck,
   Code2,
-  ChevronLeft,
+  Rocket,
+  ArrowUpRight,
 } from 'lucide-react'
-
 import { NavLink } from 'react-router-dom'
 import '../../styles/sidebar.css'
 
 const menuItems = [
-  { label: 'Overview', icon: LayoutDashboard, path: '/dashboard' },
-  { label: 'Explore APIs', icon: Compass, path: '/explore' },
-  { label: 'Documentation', icon: BookOpen, path: '/documentation' },
-  { label: 'My API Keys', icon: KeyRound, path: '/keys' },
-  { label: 'Subscriptions', icon: CreditCard, path: '/subscriptions' },
-  { label: 'Analytics', icon: BarChart3, path: '/analytics' },
+  {
+    label: 'Dashboard',
+    icon: LayoutDashboard,
+    path: '/dashboard',
+  },
+  {
+    label: 'Browse APIs',
+    icon: Compass,
+    path: '/explore',
+  },
+  {
+    label: 'My Subscriptions',
+    icon: CreditCard,
+    path: '/subscriptions',
+  },
+  {
+    label: 'API Keys',
+    icon: KeyRound,
+    path: '/keys',
+  },
+  {
+    label: 'Usage Analytics',
+    icon: BarChart3,
+    path: '/dashboard#api-usage-overview',
+  },
+  {
+    label: 'Billing & Payments',
+    icon: CreditCard,
+    path: '/subscriptions',
+  },
+  {
+    label: 'Ratings & Reviews',
+    icon: Star,
+    path: '/explore',
+  },
+  {
+    label: 'Settings',
+    icon: Settings,
+    path: '/dashboard',
+  },
 ]
 
 function Sidebar() {
   return (
     <aside className="sidebar">
       <div className="sidebar-brand">
-        <div className="brand-icon">
-          <Code2 size={23} />
+        <div className="sidebar-brand-icon">
+          <Code2 size={23} strokeWidth={2.5} />
         </div>
 
-        <div className="brand-name">
+        <div className="sidebar-brand-text">
           <h2>APIHub</h2>
-          <span>DEVELOPER PLATFORM</span>
         </div>
       </div>
 
-      <div className="sidebar-section">
-        <span className="sidebar-label">WORKSPACE</span>
+      <nav className="sidebar-navigation">
+        <p className="sidebar-section-label">MENU</p>
 
-        <nav className="sidebar-menu">
+        <div className="sidebar-menu">
           {menuItems.map((item) => {
             const Icon = item.icon
 
             return (
               <NavLink
-                to={item.path}
                 key={item.label}
+                to={item.path}
+                end={item.path === '/dashboard'}
                 className={({ isActive }) =>
                   `sidebar-link ${isActive ? 'active' : ''}`
                 }
               >
-                <Icon size={19} strokeWidth={1.8} />
+                <Icon size={18} strokeWidth={1.9} />
                 <span>{item.label}</span>
               </NavLink>
             )
           })}
-        </nav>
-      </div>
-
-      <div className="sidebar-bottom">
-        <a href="#" className="sidebar-link">
-          <Settings size={19} />
-          <span>Settings</span>
-        </a>
-
-        <a href="#" className="sidebar-link">
-          <ShieldCheck size={19} />
-          <span>Security</span>
-        </a>
-
-        <div className="sidebar-profile">
-          <div className="profile-avatar">YG</div>
-          <div className="profile-info">
-            <strong>Developer</strong>
-            <span>Free Account</span>
-          </div>
-          <ChevronLeft size={17} className="profile-arrow" />
         </div>
+      </nav>
+
+      <div className="sidebar-promo">
+        <div className="sidebar-promo-icon">
+          <Rocket size={20} />
+        </div>
+
+        <h3>Explore More APIs</h3>
+
+        <p>
+          Discover powerful APIs and expand what you can build.
+        </p>
+
+        <NavLink to="/explore" className="sidebar-promo-button">
+          Browse Now
+          <ArrowUpRight size={14} />
+        </NavLink>
       </div>
     </aside>
   )

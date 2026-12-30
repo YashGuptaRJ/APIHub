@@ -1,6 +1,8 @@
 
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 
+import LandingPage from './pages/landing/LandingPage'
+
 import DashboardLayout from './layouts/DashboardLayout'
 import DashboardOverview from './pages/user/DashboardOverview'
 import ExploreApis from './pages/user/ExploreApis'
@@ -12,8 +14,10 @@ function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<Navigate to="/dashboard" replace />} />
+        {/* Homepage */}
+        <Route path="/" element={<LandingPage />} />
 
+        {/* User Dashboard */}
         <Route
           path="/dashboard"
           element={
@@ -59,12 +63,11 @@ function App() {
           }
         />
 
-        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+        {/* Unknown routes */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   )
 }
 
 export default App
-
-

@@ -1,5 +1,6 @@
 package com.apihub.core.service;
-
+import com.apihub.core.exception.UserNotFoundException;
+import com.apihub.core.dto.UserProfileResponse;
 import org.springframework.stereotype.Service;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
@@ -90,6 +91,21 @@ public class UserService {
         return userRepository.save(user);
     }
     
+    public UserProfileResponse getCurrentUser(String email) {
+
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() ->
+                    new UserNotFoundException("User not found with email: " + email));
+
+        return new UserProfileResponse(
+                user.getId(),
+                user.getName(),
+                user.getEmail(),
+                user.getRole(),
+                user.getEnabled(),
+                user.getCreatedAt()
+        );
+    }
     
    
 }

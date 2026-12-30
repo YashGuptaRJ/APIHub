@@ -1,47 +1,38 @@
 
-import {
-  Search,
-  Bell,
-  ChevronDown,
-  Command,
-} from 'lucide-react'
-
+import { Search, Bell, ChevronDown } from 'lucide-react'
 import '../../styles/topbar.css'
 
 function Topbar() {
   return (
     <header className="topbar">
       <div className="topbar-search">
-        <Search size={18} />
+        <Search size={17} />
 
         <input
           type="text"
-          placeholder="Search APIs, documentation..."
+          placeholder="Search APIs..."
+          aria-label="Search APIs"
         />
-
-        <div className="search-shortcut">
-          <Command size={12} />
-          <span>K</span>
-        </div>
       </div>
 
       <div className="topbar-actions">
-        <button className="topbar-icon-button" aria-label="Notifications">
-          <Bell size={19} />
-          <span className="notification-dot"></span>
+        <button
+          className="topbar-icon-button"
+          aria-label="Notifications"
+          type="button"
+        >
+          <Bell size={18} />
+          <span className="notification-dot" />
         </button>
 
-        <div className="topbar-divider"></div>
+        <div className="topbar-divider" />
 
-        <button className="topbar-user">
+        <button className="topbar-user" type="button">
           <div className="topbar-avatar">YG</div>
 
-          <div className="topbar-user-info">
-            <strong>Developer</strong>
-            <span>Personal Workspace</span>
-          </div>
+          <span className="topbar-user-name">Yash Gupta</span>
 
-          <ChevronDown size={16} />
+          <ChevronDown size={15} />
         </button>
       </div>
     </header>

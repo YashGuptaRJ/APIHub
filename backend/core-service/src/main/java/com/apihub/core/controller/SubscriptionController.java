@@ -1,73 +1,67 @@
 
 package com.apihub.core.controller;
 
-import org.springframework.web.bind.annotation.*;
+import java.util.List;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.web.bind.annotation.*;
 
-import java.util.List;
-
+import com.apihub.core.dto.SubscriptionResponse;
 import com.apihub.core.entity.Subscription;
 import com.apihub.core.service.SubscriptionService;
 
+@RestController
+@RequestMapping("/api/subscriptions")
+public class SubscriptionController {
 
-      @RestController
-      @RequestMapping("/api/subscriptions")
-      public class SubscriptionController {
+	private final SubscriptionService subscriptionService;
 
-              private final SubscriptionService subscriptionService;
+	public SubscriptionController(SubscriptionService subscriptionService) {
+		this.subscriptionService = subscriptionService;
+	}
 
-       //constructor
-            public SubscriptionController(SubscriptionService subscriptionService) {
-                              this.subscriptionService = subscriptionService;}
-            
-            //subscription create karne ka endPoint
-         @PostMapping("/{planId}")  
-         @PreAuthorize("hasRole('USER')")
-         public ResponseEntity<Subscription> createSubscription( @PathVariable Long planId) {
+	// Create Subscription
+	@PostMapping("/{planId}")
+	@PreAuthorize("hasRole('USER')")
+	public ResponseEntity<Subscription> createSubscription(@PathVariable Long planId) {
 
-        	    Authentication authentication =
-        	                                   SecurityContextHolder.getContext().getAuthentication();
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        	    String userEmail = authentication.getName();
+		String userEmail = authentication.getName();
 
-        	    Subscription subscription = subscriptionService.createSubscription(planId, userEmail);
+		Subscription subscription = subscriptionService.createSubscription(planId, userEmail);
 
-        	    return ResponseEntity.ok(subscription);
-        	}
-         
-         
-         @GetMapping
-         @PreAuthorize("hasRole('USER')")
-         public ResponseEntity<List<Subscription>> getMySubscriptions() {
+		return ResponseEntity.ok(subscription);
+	}
 
-             Authentication authentication =
-                     SecurityContextHolder.getContext().getAuthentication();
+	// Get logged-in user's subscriptions
+	@GetMapping
+	@PreAuthorize("hasRole('USER')")
+	public ResponseEntity<List<SubscriptionResponse>> getMySubscriptions() {
 
-             String userEmail = authentication.getName();
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-             List<Subscription> subscriptions =
-                     subscriptionService.getMySubscriptions(userEmail);
+		String userEmail = authentication.getName();
 
-             return ResponseEntity.ok(subscriptions);
-         }
-            
-         
-         @PutMapping("/{subscriptionId}/cancel")
-         @PreAuthorize("hasRole('USER')")
-         public ResponseEntity<String> cancelSubscription(
-                 @PathVariable Long subscriptionId) {
+		List<SubscriptionResponse> subscriptions = subscriptionService.getMySubscriptions(userEmail);
 
-             Authentication authentication =
-                     SecurityContextHolder.getContext().getAuthentication();
+		return ResponseEntity.ok(subscriptions);
+	}
 
-             String userEmail = authentication.getName();
+	// Cancel Subscription
+	@PutMapping("/{subscriptionId}/cancel")
+	@PreAuthorize("hasRole('USER')")
+	public ResponseEntity<String> cancelSubscription(@PathVariable Long subscriptionId) {
 
-             subscriptionService.cancelSubscription(subscriptionId, userEmail);
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-             return ResponseEntity.ok("Subscription cancelled successfully");
-         }
-            
+		String userEmail = authentication.getName();
+
+		subscriptionService.cancelSubscription(subscriptionId, userEmail);
+
+		return ResponseEntity.ok("Subscription cancelled successfully");
+	}
 }

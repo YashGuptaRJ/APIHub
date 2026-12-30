@@ -1,6 +1,7 @@
 
 package com.apihub.core.config;
 
+import org.springframework.http.HttpMethod;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.http.HttpServletResponse;
 
@@ -9,7 +10,6 @@ import java.util.List;
 import org.springframework.boot.web.servlet.FilterRegistrationBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.http.HttpMethod;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -27,135 +27,116 @@ import com.apihub.core.security.JwtAuthenticationFilter;
 @EnableMethodSecurity
 public class SecurityConfig {
 
-    private final JwtAuthenticationFilter jwtAuthenticationFilter;
+	private final JwtAuthenticationFilter jwtAuthenticationFilter;
 
-    public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
-        this.jwtAuthenticationFilter = jwtAuthenticationFilter;
-    }
+	public SecurityConfig(JwtAuthenticationFilter jwtAuthenticationFilter) {
+		this.jwtAuthenticationFilter = jwtAuthenticationFilter;
+	}
 
-    @Bean
-    public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(
-            JwtAuthenticationFilter filter) {
+	@Bean
+	public FilterRegistrationBean<JwtAuthenticationFilter> jwtFilterRegistration(JwtAuthenticationFilter filter) {
 
-        FilterRegistrationBean<JwtAuthenticationFilter> registration =
-                new FilterRegistrationBean<>(filter);
+		FilterRegistrationBean<JwtAuthenticationFilter> registration = new FilterRegistrationBean<>(filter);
 
-        registration.setEnabled(false);
+		registration.setEnabled(false);
 
-        return registration;
-    }
+		return registration;
+	}
 
-    @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
+	@Bean
+	public CorsConfigurationSource corsConfigurationSource() {
 
-        CorsConfiguration configuration = new CorsConfiguration();
+		CorsConfiguration configuration = new CorsConfiguration();
 
-        configuration.setAllowedOrigins(
-            List.of("http://localhost:5173")
-        );
+		configuration.setAllowedOrigins(List.of("http://localhost:5173"));
 
-        configuration.setAllowedMethods(
-            List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS")
-        );
+		configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
 
-        configuration.setAllowedHeaders(
-            List.of("Authorization", "Content-Type", "Idempotency-Key")
-        );
+		configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Idempotency-Key"));
 
-        configuration.setAllowCredentials(true);
+		configuration.setAllowCredentials(true);
 
-        UrlBasedCorsConfigurationSource source =
-                new UrlBasedCorsConfigurationSource();
+		UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
 
-        source.registerCorsConfiguration("/**", configuration);
+		source.registerCorsConfiguration("/**", configuration);
 
-        return source;
-    }
+		return source;
+	}
 
-    @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
+	@Bean
+	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
 
-        http
-            .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+		http.cors(cors -> cors.configurationSource(corsConfigurationSource()))
 
-            .csrf(csrf -> csrf.disable())
+				.csrf(csrf -> csrf.disable())
 
-            .sessionManagement(session ->
-                session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)
-            )
+				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 
-            .authorizeHttpRequests(auth -> auth
+				.authorizeHttpRequests(auth -> auth
 
-                .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+						.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
 
-                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
+						.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
-                .requestMatchers(
-                    "/api/auth/**",
-                    "/api/health",
-                    "/api/keys/validate",
-                    "/gateway/**"
-                ).permitAll()
+						.requestMatchers(HttpMethod.POST, "/api/auth/register", "/api/auth/login",
+								"/api/auth/register/provider")
+						.permitAll()
 
-                .anyRequest().authenticated()
-            )
+						.requestMatchers("/api/health", "/api/keys/validate", "/gateway/**").permitAll()
 
-            .exceptionHandling(exception -> exception
+						.anyRequest().authenticated())
 
-                .authenticationEntryPoint((request, response, authException) -> {
+				.exceptionHandling(exception -> exception
 
-                    System.out.println("\n========== AUTHENTICATION ENTRY POINT ==========");
+						.authenticationEntryPoint((request, response, authException) -> {
 
-                    System.out.println("REQUEST URI: " + request.getRequestURI());
-                    System.out.println("REQUEST METHOD: " + request.getMethod());
-                    System.out.println("DISPATCHER TYPE: " + request.getDispatcherType());
-                    System.out.println("FAILURE REASON: " + authException.getMessage());
+							System.out.println("\n========== AUTHENTICATION ENTRY POINT ==========");
 
-                    System.out.println("AUTHENTICATION: " +
-                        SecurityContextHolder.getContext().getAuthentication());
+							System.out.println("REQUEST URI: " + request.getRequestURI());
+							System.out.println("REQUEST METHOD: " + request.getMethod());
+							System.out.println("DISPATCHER TYPE: " + request.getDispatcherType());
+							System.out.println("FAILURE REASON: " + authException.getMessage());
 
-                    System.out.println("RESPONSE STATUS BEFORE: " + response.getStatus());
+							System.out.println(
+									"AUTHENTICATION: " + SecurityContextHolder.getContext().getAuthentication());
 
-                    response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
-                    response.setContentType("text/plain");
-                    response.getWriter().write("Unauthorized");
+							System.out.println("RESPONSE STATUS BEFORE: " + response.getStatus());
 
-                    System.out.println("RESPONSE STATUS AFTER: " + response.getStatus());
+							response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+							response.setContentType("text/plain");
+							response.getWriter().write("Unauthorized");
 
-                    System.out.println("================================================\n");
-                })
+							System.out.println("RESPONSE STATUS AFTER: " + response.getStatus());
 
-                .accessDeniedHandler((request, response, accessDeniedException) -> {
+							System.out.println("================================================\n");
+						})
 
-                    System.out.println("\n========== ACCESS DENIED HANDLER ==========");
+						.accessDeniedHandler((request, response, accessDeniedException) -> {
 
-                    System.out.println("REQUEST URI: " + request.getRequestURI());
-                    System.out.println("REQUEST METHOD: " + request.getMethod());
-                    System.out.println("DISPATCHER TYPE: " + request.getDispatcherType());
+							System.out.println("\n========== ACCESS DENIED HANDLER ==========");
 
-                    System.out.println("FAILURE REASON: " +
-                        accessDeniedException.getMessage());
+							System.out.println("REQUEST URI: " + request.getRequestURI());
+							System.out.println("REQUEST METHOD: " + request.getMethod());
+							System.out.println("DISPATCHER TYPE: " + request.getDispatcherType());
 
-                    System.out.println("AUTHENTICATION: " +
-                        SecurityContextHolder.getContext().getAuthentication());
+							System.out.println("FAILURE REASON: " + accessDeniedException.getMessage());
 
-                    accessDeniedException.printStackTrace();
+							System.out.println(
+									"AUTHENTICATION: " + SecurityContextHolder.getContext().getAuthentication());
 
-                    response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-                    response.setContentType("text/plain");
-                    response.getWriter().write("Access Denied");
+							accessDeniedException.printStackTrace();
 
-                    System.out.println("RESPONSE STATUS: " + response.getStatus());
+							response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+							response.setContentType("text/plain");
+							response.getWriter().write("Access Denied");
 
-                    System.out.println("===========================================\n");
-                })
-            )
+							System.out.println("RESPONSE STATUS: " + response.getStatus());
 
-            .addFilterBefore(
-                jwtAuthenticationFilter,
-                UsernamePasswordAuthenticationFilter.class
-            );
+							System.out.println("===========================================\n");
+						}))
 
-        return http.build();
-    }
+				.addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
+
+		return http.build();
+	}
 }

@@ -6,105 +6,106 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 
-import com.apihub.core.repository.SubscriptionRepository;
-import com.apihub.core.repository.UserRepository;
+import com.apihub.core.dto.SubscriptionResponse;
 import com.apihub.core.entity.Plan;
 import com.apihub.core.entity.Subscription;
 import com.apihub.core.entity.User;
 import com.apihub.core.repository.PlanRepository;
+import com.apihub.core.repository.SubscriptionRepository;
+import com.apihub.core.repository.UserRepository;
 
 @Service
 public class SubscriptionService {
 
-    private final SubscriptionRepository subscriptionRepository;
-    private final UserRepository userRepository;
-    private final PlanRepository planRepository;
+	private final SubscriptionRepository subscriptionRepository;
+	private final UserRepository userRepository;
+	private final PlanRepository planRepository;
 
-    public SubscriptionService(
-            SubscriptionRepository subscriptionRepository,
-            UserRepository userRepository,
-            PlanRepository planRepository){
+	public SubscriptionService(SubscriptionRepository subscriptionRepository, UserRepository userRepository,
+			PlanRepository planRepository) {
 
-            this.subscriptionRepository = subscriptionRepository;
-            this.userRepository = userRepository;
-            this.planRepository = planRepository;
-    }
-    // - Create Subscription
-    //- Get My Subscriptions
-    //- Cancel Subscription
-//Teen methods banayi hai 
-      public Subscription createSubscription(Long planId, String userEmail) {
+		this.subscriptionRepository = subscriptionRepository;
+		this.userRepository = userRepository;
+		this.planRepository = planRepository;
+	}
 
-                 User user = userRepository.findByEmail(userEmail)
-                               .orElseThrow(() -> new RuntimeException("User not found"));
+	// Create Subscription
+	public Subscription createSubscription(Long planId, String userEmail) {
 
-                 Plan plan = planRepository.findById(planId)
-                               .orElseThrow(() -> new RuntimeException("Plan not found"));
+		User user = userRepository.findByEmail(userEmail).orElseThrow(() -> new RuntimeException("User not found"));
 
-                 Subscription subscription = new Subscription();
+		Plan plan = planRepository.findById(planId).orElseThrow(() -> new RuntimeException("Plan not found"));
 
-                   subscription.setUser(user);
-                   subscription.setPlan(plan);
+		Subscription subscription = new Subscription();
 
-                  LocalDateTime startDate =LocalDateTime.now();
+		subscription.setUser(user);
+		subscription.setPlan(plan);
 
-                  subscription.setStartDate(startDate);
+		LocalDateTime startDate = LocalDateTime.now();
 
-                  subscription.setEndDate(startDate.plusDays(plan.getDurationDays()));
+		subscription.setStartDate(startDate);
+		subscription.setEndDate(startDate.plusDays(plan.getDurationDays()));
+		subscription.setStatus("ACTIVE");
 
-                  subscription.setStatus("ACTIVE");
+		return subscriptionRepository.save(subscription);
+	}
 
-                  return subscriptionRepository.save(subscription);
+	// Get logged-in user's subscriptions with plan and API details
+	public List<SubscriptionResponse> getMySubscriptions(String userEmail) {
 
-      }
+		User user = userRepository.findByEmail(userEmail).orElseThrow(() -> new RuntimeException("User not found"));
 
-         //method Jisse logged-in consumer apni saari subscriptions dekh sake.
-      
-           public List<Subscription> getMySubscriptions(String userEmail) {
+		List<Subscription> subscriptions = subscriptionRepository.findByUserIdWithPlanAndApi(user.getId());
 
-                   User user = userRepository.findByEmail(userEmail)
-                               .orElseThrow(() -> new RuntimeException("User not found"));
+		return subscriptions.stream().map(this::mapToSubscriptionResponse).toList();
+	}
 
-                return subscriptionRepository.findByUserId(user.getId());
+	// Convert Subscription Entity into DTO
+	private SubscriptionResponse mapToSubscriptionResponse(Subscription subscription) {
+
+		Plan plan = subscription.getPlan();
+
+		SubscriptionResponse response = new SubscriptionResponse();
+
+		response.setSubscriptionId(subscription.getId());
+
+		response.setPlanId(plan.getId());
+		response.setPlanName(plan.getPlanName());
+
+		response.setApiId(plan.getApi().getId());
+		response.setApiName(plan.getApi().getName());
+
+		response.setPlanPrice(plan.getPrice());
+		response.setRequestLimit(plan.getRequestLimit());
+		response.setDurationDays(plan.getDurationDays());
+
+		response.setExtraChargePerThousandRequests(plan.getExtraChargePerThousandRequests());
+
+		response.setStartDate(subscription.getStartDate());
+		response.setEndDate(subscription.getEndDate());
+		response.setStatus(subscription.getStatus());
+
+		return response;
+	}
+
+	// Cancel Subscription
+	public void cancelSubscription(Long subscriptionId, String userEmail) {
+
+		User user = userRepository.findByEmail(userEmail).orElseThrow(() -> new RuntimeException("User not found"));
+
+		Subscription subscription = subscriptionRepository.findById(subscriptionId)
+				.orElseThrow(() -> new RuntimeException("Subscription not found"));
+
+		if (!subscription.getUser().getId().equals(user.getId())) {
+			throw new RuntimeException("You are not the owner of this subscription");
+		}
+
+		if (!subscription.getStatus().equals("ACTIVE")) {
+			throw new RuntimeException("Only ACTIVE subscriptions can be cancelled");
+		}
+
+		subscription.setStatus("CANCELLED");
+
+		subscriptionRepository.save(subscription);
+	}
 }
-           
-           
-           
-           
-           //Ismein 3 validations hain:
-          // 1. Subscription exist honi chahiye.
-          // 2. Sirf subscription ka owner hi cancel kar sakta hai.
-          // 3. Sirf ACTIVE subscription cancel ho sakti hai.
-           
-
-             public void cancelSubscription(Long subscriptionId, String userEmail) {
-
-                     User user = userRepository.findByEmail(userEmail)
-                                  .orElseThrow(() -> new RuntimeException("User not found"));
-
-                 Subscription subscription = subscriptionRepository.findById(subscriptionId)
-                		                     .orElseThrow(() -> new RuntimeException("Subscription not found"));
-
-                 
-            if (!subscription.getUser().getId().equals(user.getId())) {
-                        throw new RuntimeException("You are not the owner of this subscription");
-                                                                                                   }
-            
-
-            if (!subscription.getStatus().equals("ACTIVE")){
-                    throw new RuntimeException("Only ACTIVE subscriptions can be cancelled");  }
-
-            
-             subscription.setStatus("CANCELLED"); 
-             subscriptionRepository.save(subscription);
-            
-}
-             
-             
-             
-
-
-    
-    
-}
-

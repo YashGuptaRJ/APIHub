@@ -1,7 +1,8 @@
 package com.apihub.core.controller;
-
+import org.springframework.security.core.Authentication;
+import com.apihub.core.dto.UserProfileResponse;
 import org.springframework.http.ResponseEntity;
-
+import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -49,6 +50,14 @@ public class AuthController {
 	    return ResponseEntity.ok(
 	        "Provider Registration Successful. User Id: " + user.getId()
 	    );
+	}
+
+	@GetMapping("/me")
+	public ResponseEntity<UserProfileResponse> getCurrentUser(Authentication authentication) {
+
+		UserProfileResponse user = userService.getCurrentUser(authentication.getName());
+
+		return ResponseEntity.ok(user);
 	}
 	
 

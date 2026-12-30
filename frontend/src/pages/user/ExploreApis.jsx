@@ -15,6 +15,7 @@ import {
 } from 'lucide-react'
 
 import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import './explore-apis.css'
 
 const categories = [
@@ -109,7 +110,10 @@ const apiData = [
 ]
 
 function ExploreApis() {
-  const [search, setSearch] = useState('')
+
+  //const [search, setSearch] = useState('')
+  const [searchParams] = useSearchParams()
+  const [search, setSearch] = useState(searchParams.get('q') ?? '')
   const [activeCategory, setActiveCategory] = useState('All APIs')
   const [sortBy, setSortBy] = useState('popular')
   const [favorites, setFavorites] = useState([])
