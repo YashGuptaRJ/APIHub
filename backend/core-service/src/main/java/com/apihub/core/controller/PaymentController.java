@@ -1,6 +1,6 @@
 
 package com.apihub.core.controller;
-
+import org.springframework.http.MediaType;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -63,5 +63,15 @@ public class PaymentController {
 				razorpayPaymentId, razorpaySignature);
 
 		return ResponseEntity.ok(new PaymentResponse(payment));
+	}
+	
+	@PostMapping(value = "/webhook", consumes = MediaType.APPLICATION_JSON_VALUE)
+	public ResponseEntity<String> handleRazorpayWebhook(@RequestBody String payload,
+			@RequestHeader("X-Razorpay-Signature") String signature,
+			@RequestHeader("X-Razorpay-Event-Id") String eventId) {
+
+		paymentService.processWebhook(payload, signature, eventId);
+
+		return ResponseEntity.ok("Webhook processed successfully");
 	}
 }

@@ -84,6 +84,8 @@ public class SecurityConfig {
 
 						.requestMatchers("/api/health", "/api/keys/validate", "/gateway/**").permitAll()
 
+						.requestMatchers(HttpMethod.POST, "/api/payments/webhook").permitAll()
+
 						.anyRequest().authenticated())
 
 				.exceptionHandling(exception -> exception

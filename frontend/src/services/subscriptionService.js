@@ -1,17 +1,9 @@
-
-import api from './api'
+import { api } from '../context/AuthContext'
 
 const subscriptionService = {
-  // Get logged-in user's subscriptions
-  getMySubscriptions: () => api.get('/subscriptions'),
-
-  // Subscribe to a plan
-  createSubscription: (planId) =>
-    api.post(`/subscriptions/${planId}`),
-
-  // Cancel an active subscription
-  cancelSubscription: (subscriptionId) =>
-    api.put(`/subscriptions/${subscriptionId}/cancel`),
+  getMySubscriptions: () => api.get('/api/subscriptions'),
+  createSubscription: (planId) => api.post(`/api/subscriptions/${planId}`),
+  cancelSubscription: (subscriptionId) => api.put(`/api/subscriptions/${subscriptionId}/cancel`),
 }
 
 export default subscriptionService

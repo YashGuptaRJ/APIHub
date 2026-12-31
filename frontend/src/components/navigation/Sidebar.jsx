@@ -1,117 +1,44 @@
-
-import {
-  LayoutDashboard,
-  Compass,
-  CreditCard,
-  KeyRound,
-  BarChart3,
-  Star,
-  Settings,
-  Code2,
-  Rocket,
-  ArrowUpRight,
-} from 'lucide-react'
-import { NavLink } from 'react-router-dom'
+import { House, LayoutGrid, CreditCard, KeyRound, BarChart3, Wallet, Star, Settings, CodeXml, Rocket, ArrowRight, Boxes, Upload } from 'lucide-react'
+import { Link, NavLink } from 'react-router-dom'
+import { useAuth } from '../../context/AuthContext'
 import '../../styles/sidebar.css'
 
-const menuItems = [
-  {
-    label: 'Dashboard',
-    icon: LayoutDashboard,
-    path: '/dashboard',
-  },
-  {
-    label: 'Browse APIs',
-    icon: Compass,
-    path: '/explore',
-  },
-  {
-    label: 'My Subscriptions',
-    icon: CreditCard,
-    path: '/subscriptions',
-  },
-  {
-    label: 'API Keys',
-    icon: KeyRound,
-    path: '/keys',
-  },
-  {
-    label: 'Usage Analytics',
-    icon: BarChart3,
-    path: '/dashboard#api-usage-overview',
-  },
-  {
-    label: 'Billing & Payments',
-    icon: CreditCard,
-    path: '/subscriptions',
-  },
-  {
-    label: 'Ratings & Reviews',
-    icon: Star,
-    path: '/explore',
-  },
-  {
-    label: 'Settings',
-    icon: Settings,
-    path: '/dashboard',
-  },
+const menu = [
+  ['Dashboard', House, '/dashboard'],
+  ['Browse APIs', LayoutGrid, '/explore'],
+  ['My Subscriptions', CreditCard, '/subscriptions'],
+  ['API Keys', KeyRound, '/keys'],
+  ['Usage Analytics', BarChart3, '/dashboard#api-usage-overview', true],
+  ['Billing & Payments', Wallet, '/billing'],
+  ['Ratings & Reviews', Star],
+  ['Settings', Settings],
 ]
 
-function Sidebar() {
+const providerMenu = [
+  ['My APIs', Boxes, '/provider/apis'],
+  ['Publish API', Upload, '/provider/publish'],
+]
+
+export default function Sidebar() {
+  const { user } = useAuth()
+  const items = user.role === 'API_PROVIDER' ? [...menu, ...providerMenu] : menu
   return (
     <aside className="sidebar">
-      <div className="sidebar-brand">
-        <div className="sidebar-brand-icon">
-          <Code2 size={23} strokeWidth={2.5} />
-        </div>
-
-        <div className="sidebar-brand-text">
-          <h2>APIHub</h2>
-        </div>
-      </div>
-
-      <nav className="sidebar-navigation">
-        <p className="sidebar-section-label">MENU</p>
-
-        <div className="sidebar-menu">
-          {menuItems.map((item) => {
-            const Icon = item.icon
-
-            return (
-              <NavLink
-                key={item.label}
-                to={item.path}
-                end={item.path === '/dashboard'}
-                className={({ isActive }) =>
-                  `sidebar-link ${isActive ? 'active' : ''}`
-                }
-              >
-                <Icon size={18} strokeWidth={1.9} />
-                <span>{item.label}</span>
-              </NavLink>
-            )
-          })}
-        </div>
+      <Link to="/" className="sidebar-brand"><CodeXml size={32} /> APIHub</Link>
+      <nav>
+        {items.map(([label, Icon, path, plain]) => {
+          const content = <><Icon size={18} /><span>{label}</span></>
+          if (!path) return <span key={label} className="sidebar-link disabled" title="Coming soon">{content}</span>
+          const Item = plain ? Link : NavLink
+          return <Item key={label} to={path} className="sidebar-link">{content}</Item>
+        })}
       </nav>
-
       <div className="sidebar-promo">
-        <div className="sidebar-promo-icon">
-          <Rocket size={20} />
-        </div>
-
+        <Rocket size={28} />
         <h3>Explore More APIs</h3>
-
-        <p>
-          Discover powerful APIs and expand what you can build.
-        </p>
-
-        <NavLink to="/explore" className="sidebar-promo-button">
-          Browse Now
-          <ArrowUpRight size={14} />
-        </NavLink>
+        <p>Discover powerful APIs for your next project.</p>
+        <Link to="/explore">Browse Now <ArrowRight size={14} /></Link>
       </div>
     </aside>
   )
 }
-
-export default Sidebar

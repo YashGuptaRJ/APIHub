@@ -59,3 +59,11 @@ body:has(.apihub){margin:0;padding:0;display:block;min-width:0;background:#10111
  .ah-roles{grid-template-columns:1fr}
  .ah-partners{flex-wrap:wrap;gap:14px}
 }
+
+/* lime theme, same as dashboard */
+.apihub .ah-logo svg{color:#c5f946}
+.apihub .ah-btn{background:#c5f946;color:#0b0d08}
+.apihub .ah-role > svg:first-child{color:#c5f946}
+.apihub .ah-role:hover,.apihub .ah-role[aria-pressed=true]{border-color:#c5f946}
+.apihub.light .ah-logo svg,.apihub.light .ah-role > svg:first-child{color:#4d7c0f}
+.apihub :focus-visible{outline-color:#c5f946}

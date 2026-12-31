@@ -1,0 +1,26 @@
+body:has(.pd){margin:0;padding:0;display:block;min-width:0;background:#141518}
+#root:has(.pd){max-width:none;width:100%;margin:0;padding:0;border:0;text-align:left;display:block}
+.pd{position:relative;min-height:100vh;overflow:clip;background:#141518;color:#fff;font-family:Manrope,system-ui,sans-serif}
+.pd *{box-sizing:border-box}
+.pd a{text-decoration:none}
+.pd .ah-clouds{height:620px}
+.pd-header{position:relative;z-index:2;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;padding:14px 5vw;border-bottom:1px solid rgba(255,255,255,.1)}
+.pd-header a{display:inline-flex;align-items:center;gap:6px;color:#fff;font-size:14px;font-weight:500}
+.pd-header nav{display:flex;flex-wrap:wrap;align-items:center;gap:22px}
+.pd-header .pd-logo{font-size:21px;font-weight:800}
+.pd-logo svg{color:#c5f946}
+.pd-header .pd-btn{padding:9px 16px;border-radius:99px;background:#c5f946;color:#0b0d08;font-weight:700}
+.pd-main{position:relative;z-index:1;max-width:1150px;margin:0 auto;padding:32px 20px}
+
+/* same dark cards and lime accent as the landing page */
+.pd .documentation-page{color:#fff}
+.pd .docs-hero,.pd .docs-stats>div,.pd .docs-search,.pd .docs-navigation,.pd .docs-article-section,.pd .docs-footer-cta{background:rgba(34,36,41,.85);border-color:rgba(255,255,255,.1)}
+.pd .docs-feature-card,.pd .docs-code-block,.pd .docs-code-window,.pd .docs-floating-icon,.pd .docs-step>span{background:#1b1d21;border-color:rgba(255,255,255,.1)}
+.pd .docs-eyebrow,.pd .docs-section-eyebrow,.pd .docs-hero h1 span,.pd .docs-stat-icon,.pd .docs-stats>div .docs-stat-icon,.pd .docs-feature-icon,.pd .docs-info-panel,.pd .docs-info-panel strong,.pd .docs-step>span,.pd .docs-floating-icon,.pd .docs-cta-icon,.pd .docs-code-block code,.pd .code-blue{color:#c5f946}
+.pd .docs-bullet-list li::marker{color:#c5f946}
+.pd .docs-eyebrow,.pd .docs-stat-icon,.pd .docs-stats>div .docs-stat-icon,.pd .docs-feature-icon,.pd .docs-info-panel,.pd .docs-cta-icon{background:rgba(197,249,70,.08);border-color:rgba(197,249,70,.22)}
+.pd .docs-primary-button,.pd .docs-footer-cta>a{background:#c5f946;color:#0b0d08;box-shadow:none;border-radius:99px}
+.pd .docs-secondary-button{border-radius:99px;color:#fff}
+.pd .docs-navigation a:hover,.pd .docs-secondary-button:hover{background:rgba(197,249,70,.08);color:#c5f946}
+.pd .docs-orbit,.pd .docs-step:not(:last-child)::after{border-color:rgba(197,249,70,.15)}
+.pd .docs-article-section{scroll-margin-top:20px}

@@ -45,7 +45,7 @@ public class SubscriptionService {
 
 		subscription.setStartDate(startDate);
 		subscription.setEndDate(startDate.plusDays(plan.getDurationDays()));
-		subscription.setStatus("ACTIVE");
+		subscription.setStatus("PENDING");
 
 		return subscriptionRepository.save(subscription);
 	}

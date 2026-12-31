@@ -1,0 +1,29 @@
+body:has(.auth-page){margin:0;display:block;min-width:0;background:#08090b}
+#root:has(.auth-page){max-width:none;width:100%;margin:0;padding:0;border:0;display:block}
+.auth-page{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px 16px;box-sizing:border-box;background:#08090b;color:#f5f6f7;font-family:Inter,'Segoe UI',system-ui,sans-serif;text-align:left}
+.auth-page *{box-sizing:border-box}
+.auth-brand{display:flex;align-items:center;gap:10px;color:#fff;font-size:23px;font-weight:800;text-decoration:none}
+.auth-brand svg,.auth-page .auth-links a{color:#c5f946}
+.auth-card{width:min(420px,100%);padding:28px;background:#111316;border:1px solid #22252b;border-radius:16px;animation:auth-in .3s ease}
+.auth-card h1{margin:0;font-size:25px;font-weight:800;letter-spacing:normal;color:#fff}
+.auth-card p{margin:6px 0 18px;font-size:13px;color:#a4a8b0}
+.auth-card form{display:grid;gap:14px}
+.auth-field{display:grid;gap:6px;font-size:13px;color:#d0d3d8}
+.auth-field input{width:100%;height:42px;padding:0 13px;border:1px solid #2a2e34;border-radius:9px;background:#0b0d10;color:#fff;font:inherit;outline:0}
+.auth-field input:focus{border-color:#c5f946}
+.auth-submit{width:100%;height:42px;border:0;border-radius:99px;background:#c5f946;color:#111;font:inherit;font-weight:700;cursor:pointer}
+.auth-submit:disabled{opacity:.6;cursor:wait}
+.auth-error,.auth-success{margin-bottom:14px;padding:10px 12px;border-radius:8px;font-size:13px}
+.auth-error{background:#341418;color:#ffb4bb}
+.auth-success{background:#122a19;color:#9ff0b4}
+.auth-card .auth-links{margin:18px 0 0;text-align:center}
+.auth-tabs{display:flex;margin-bottom:16px;background:#1a1d22;border-radius:99px}
+.auth-tabs a{flex:1;padding:8px;border-radius:99px;text-align:center;font-size:13px;color:#b4b7be;text-decoration:none}
+.auth-tabs a.active{background:#c5f946;color:#111;font-weight:700}
+.auth-spinner{width:34px;height:34px;border:3px solid #2a2e34;border-top-color:#c5f946;border-radius:50%;animation:auth-spin .8s linear infinite}
+.user-menu{position:relative}
+.user-menu-panel{position:absolute;right:0;top:calc(100% + 10px);z-index:40;width:220px;padding:12px;background:#111316;border:1px solid #22252b;border-radius:12px;font-size:12px;color:#a4a8b0;overflow-wrap:anywhere}
+.user-menu-panel .auth-submit{justify-content:center;margin-top:10px;height:34px;color:#111}
+@keyframes auth-in{from{opacity:0;transform:translateY(8px)}}
+@keyframes auth-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.auth-card{animation:none}}

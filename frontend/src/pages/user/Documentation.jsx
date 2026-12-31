@@ -98,8 +98,8 @@ function Documentation() {
   )
 
   const copyExample = async () => {
-    const example = `curl -X GET "https://api.example.com/v1/resource" \\
-  -H "x-api-key: YOUR_API_KEY"`
+    const example = `curl -X GET "http://localhost:8081/gateway/{API_ID}/{endpoint}" \\
+  -H "X-API-Key: YOUR_API_KEY"`
 
     try {
       await navigator.clipboard.writeText(example)
@@ -166,16 +166,12 @@ function Documentation() {
               <div className="docs-window-dots">
                 <i></i><i></i><i></i>
               </div>
-              <span>APIHub / request.js</span>
+              <span>APIHub / gateway request</span>
             </div>
 
             <div className="docs-window-code">
-              <div><span className="code-muted">01</span> <span className="code-purple">const</span> api = <span className="code-blue">new</span> APIHub()</div>
-              <div><span className="code-muted">02</span></div>
-              <div><span className="code-muted">03</span> <span className="code-purple">const</span> response = <span className="code-purple">await</span> api.</div>
-              <div><span className="code-muted">04</span> &nbsp; .request(<span className="code-green">'/v1/data'</span>)</div>
-              <div><span className="code-muted">05</span></div>
-              <div><span className="code-muted">06</span> console.log(response)</div>
+              <div><span className="code-purple">GET</span> /gateway/&#123;API_ID&#125;/&#123;endpoint&#125;</div>
+              <div><span className="code-blue">X-API-Key</span>: <span className="code-green">YOUR_API_KEY</span></div>
             </div>
 
             <div className="docs-code-status">
@@ -364,16 +360,15 @@ function Documentation() {
                   </button>
                 </div>
 
-                <pre><code>{`curl -X GET "https://api.example.com/v1/resource" \\
-  -H "x-api-key: YOUR_API_KEY"`}</code></pre>
+                <pre><code>{`curl -X GET "http://localhost:8081/gateway/{API_ID}/{endpoint}" \\
+  -H "X-API-Key: YOUR_API_KEY"`}</code></pre>
               </div>
 
               <div className="docs-warning-panel">
                 <ShieldCheck size={19} />
                 <p>
-                  This is an illustrative request example.
-                  Replace the sample URL and key with the actual
-                  endpoint and credentials provided for your API.
+                  Replace API_ID, endpoint and YOUR_API_KEY with your own values.
+                  The gateway currently supports GET requests.
                 </p>
               </div>
             </article>

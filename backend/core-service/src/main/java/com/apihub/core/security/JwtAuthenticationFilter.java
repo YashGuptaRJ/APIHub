@@ -49,7 +49,15 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         String token = authHeader.substring(7);
 
-        String email = jwtService.extractEmail(token);
+        String email;
+
+        try {
+            email = jwtService.extractEmail(token);
+        } catch (io.jsonwebtoken.JwtException | IllegalArgumentException e) {
+            System.out.println("INVALID OR EXPIRED JWT: " + e.getMessage());
+            filterChain.doFilter(request, response);
+            return;
+        }
 
         System.out.println("EXTRACTED EMAIL: " + email);
 

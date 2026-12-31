@@ -1,23 +1,28 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Code, Users, Briefcase, Rocket, GraduationCap, LayoutGrid, Search, ArrowRight, ChevronRight, ChevronDown, Sun } from 'lucide-react';
+import { CodeXml, Code, Users, Briefcase, Rocket, GraduationCap, LayoutGrid, Search, ArrowRight, ChevronRight, ChevronDown, Sun } from 'lucide-react';
+import { homeFor, useAuth } from '../../context/AuthContext';
 import '../../styles/landing-page.css';
 
+// [id, icon, title, what a click does, destination]
 const ROLES = [
-  ['PROVIDER', Code, 'API Provider', 'Publish and monetize your APIs'],
-  ['CONSUMER', Users, 'API Consumer', 'Discover and use powerful APIs'],
-  ['BUSINESS', Briefcase, 'Business', 'Integrate APIs for your business'],
-  ['FOUNDER', Rocket, 'Startup Founder', 'Build and scale with APIs'],
-  ['DEVELOPER', GraduationCap, 'Developer', 'Explore APIs for development'],
-  ['OTHER', LayoutGrid, 'Other', 'Explore more options'],
+  ['PROVIDER', Code, 'API Provider', 'Register and publish your APIs', '/register/provider'],
+  ['CONSUMER', Users, 'API Consumer', 'Create an account to use APIs', '/register'],
+  ['BUSINESS', Briefcase, 'Business', 'See how plans and billing work', '/docs#subscriptions'],
+  ['FOUNDER', Rocket, 'Startup Founder', 'Follow the getting started guide', '/docs#getting-started'],
+  ['DEVELOPER', GraduationCap, 'Developer', 'Learn to call APIs with a key', '/docs#authentication'],
+  ['OTHER', LayoutGrid, 'Other', 'Read what APIHub is', '/docs#introduction'],
 ];
 
 export default function LandingPage() {
   const [theme, setTheme] = useState('dark');
-  const [role, setRole] = useState(null);
+  const { user } = useAuth();
   const [query, setQuery] = useState('');
   const navigate = useNavigate();
   const [status, setStatus] = useState('');
+
+  // signed-in users skip the registration pages
+  const open = (path) => navigate(user && path.startsWith('/register') ? homeFor(user.role) : path);
 
   function search(e) {
     e.preventDefault();
@@ -29,7 +34,7 @@ export default function LandingPage() {
     <div className={`apihub ${theme}`}>
       <div className="ah-clouds" /><div className="ah-wave" />
       <header className="ah-header">
-        <Link className="ah-logo" to="/"><i /><span>API<b>Hub</b></span></Link>
+        <Link className="ah-logo" to="/"><CodeXml size="1.6em" /><span>APIHub</span></Link>
         <nav className="ah-nav">
           <details className="ah-menu">
             <summary>Explore APIs <ChevronDown size="1.2em" /></summary>
@@ -39,15 +44,15 @@ export default function LandingPage() {
               <Link to="/explore?q=AI">AI and data</Link>
             </div>
           </details>
-          <a>For Providers</a>
-          <Link to="/subscriptions">Pricing</Link>
-          <Link to="/documentation">Docs</Link>
-          <a>About</a>
+          <Link to="/register/provider">For Providers</Link>
+          <Link to="/docs#subscriptions">Pricing</Link>
+          <Link to="/docs">Docs</Link>
+          <Link to="/docs#introduction">About</Link>
         </nav>
         <div className="ah-actions">
           <button aria-label="Switch light or dark theme"
             onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}><Sun size="1.6em" /></button>
-          <button className="ah-login">Login</button>
+          <Link className="ah-login" to="/login">Login</Link>
           <Link className="ah-btn" to="/dashboard">Get Started <ArrowRight size="1.2em" /></Link>
         </div>
       </header>
@@ -62,9 +67,8 @@ export default function LandingPage() {
           <button className="ah-btn">Search <ArrowRight size="1.2em" /></button>
         </form>
         <div className="ah-roles">
-          {ROLES.map(([id, Icon, name, text]) => (
-            <button type="button" className="ah-role" key={id} aria-pressed={role === id}
-              onClick={() => { setRole(id); setStatus(`${name} selected`); }}>
+          {ROLES.map(([id, Icon, name, text, path]) => (
+            <button type="button" className="ah-role" key={id} onClick={() => open(path)}>
               <Icon /><span>{name}<small>{text}</small></span><ChevronRight size="1em" />
             </button>
           ))}
