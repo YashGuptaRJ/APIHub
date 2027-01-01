@@ -87,9 +87,12 @@ export default function RazorpayCheckout({ invoice, onPaid }) {
           verify()
         },
         modal: {
-          ondismiss: () => release(failure
-            ? { status: 'failed', message: failure }
-            : { status: 'idle', message: 'Payment window closed.' }),
+          ondismiss: () => {
+            release(failure
+              ? { status: 'failed', message: failure }
+              : { status: 'idle', message: 'Payment window closed.' })
+            onPaid() // reload status and history after a closed or failed attempt
+          },
         },
       })
       checkout.on('payment.failed', (r) => { failure = r.error.description })

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api } from '../../context/AuthContext'
 import RazorpayCheckout from '../../components/payment/RazorpayCheckout'
 import PaymentStatus from '../../components/payment/PaymentStatus'
@@ -30,7 +30,7 @@ export default function PaymentCheckout() {
           invoiceId ? api.get(`/api/payments/history/${invoiceId}`) : { data: [] },
         ])
         if (!active) return
-        setData({ subscriptions: subs.data, invoices: invoices.data, history: history.data })
+        setData({ subscriptions: subs.data, invoices: invoices.data, history: history.data, subscriptionId, invoiceId })
         setError('')
       } catch {
         if (active) setError('Could not load billing details.')
@@ -43,7 +43,11 @@ export default function PaymentCheckout() {
   }, [subscriptionId, invoiceId, version])
 
   const subscription = data.subscriptions.find((s) => String(s.subscriptionId) === subscriptionId)
-  const invoice = data.invoices.find((i) => String(i.id) === invoiceId)
+  // Ignore lists that still belong to the previous selection while the new one loads
+  const invoicesReady = data.subscriptionId === subscriptionId
+  const invoices = invoicesReady ? data.invoices : []
+  const history = data.invoiceId === invoiceId ? data.history : []
+  const invoice = invoices.find((i) => String(i.id) === invoiceId)
 
   async function generate() {
     setWorking(true)
@@ -74,18 +78,18 @@ export default function PaymentCheckout() {
             ))}
           </select>
         </label>
-        {data.subscriptions.length === 0 && <p>You have no subscriptions yet.</p>}
+        {!error && data.subscriptions.length === 0 && <p>You have no subscriptions yet.</p>}
         {subscription && (
           <>
             <label>Invoice
               <select value={invoiceId ?? ''} onChange={(e) => setParams({ subscription: subscriptionId, ...(e.target.value && { invoice: e.target.value }) })}>
                 <option value="">Select an invoice</option>
-                {data.invoices.map((i) => (
+                {invoices.map((i) => (
                   <option key={i.id} value={i.id}>{i.invoiceNumber} · {money(i.totalAmount, i.currency)} · {i.status}</option>
                 ))}
               </select>
             </label>
-            {data.invoices.length === 0 && (
+            {invoicesReady && invoices.length === 0 && subscription.status !== 'CANCELLED' && (
               <button className="pay-button" onClick={generate} disabled={working}>{working ? 'Generating…' : 'Generate invoice'}</button>
             )}
           </>
@@ -105,17 +109,22 @@ export default function PaymentCheckout() {
           </dl>
           <div className="pay-total"><span>Total</span><strong>{money(invoice.totalAmount, invoice.currency)}</strong></div>
           {invoice.status === 'PAID'
-            ? <PaymentStatus status="success" message={`Paid on ${date(invoice.paidAt)}`} />
+            ? (
+              <PaymentStatus status="success" message={`Paid on ${date(invoice.paidAt)}`}>
+                <Link to="/subscriptions">My Subscriptions</Link>
+                <Link to="/keys">API Keys</Link>
+              </PaymentStatus>
+            )
             : subscription.status === 'CANCELLED'
               ? <p>This subscription is cancelled, so payment is not available.</p>
               : <RazorpayCheckout key={invoice.id} invoice={invoice} onPaid={refresh} />}
         </div>
       )}
 
-      {invoice && data.history.length > 0 && (
+      {invoice && history.length > 0 && (
         <div className="pay-card">
           <h3>Payment history</h3>
-          {data.history.map((p) => (
+          {history.map((p) => (
             <div className="pay-row" key={p.id}>
               <span>{p.paymentReference.slice(0, 12)}</span><span>{money(p.amount, p.currency)}</span><b>{p.status}</b>
             </div>

@@ -1,7 +1,7 @@
 
 package com.apihub.core.controller;
 import java.util.List;
-import org.springframework.http.HttpStatus;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -24,19 +24,20 @@ public class InvoiceController {
 
 
 
-    @PostMapping("/generate/{subscriptionId}")
-    @PreAuthorize("hasRole('USER')")
-  public ResponseEntity<InvoiceResponse>generateInvoice(@PathVariable Long subscriptionId,Authentication authentication){
 
-        String userEmail = authentication.getName();
+@PostMapping("/generate/{subscriptionId}")
+@PreAuthorize("hasRole('USER')")
+public ResponseEntity<InvoiceResponse> generateInvoice(
+        @PathVariable Long subscriptionId,
+        Authentication authentication) {
 
-        Invoice invoice = invoiceService.generateInvoice(
-                subscriptionId, userEmail);
+    String userEmail = authentication.getName();
 
-        return ResponseEntity
-                .status(HttpStatus.CREATED)
-                .body(new InvoiceResponse(invoice));
-    }
+    Invoice invoice = invoiceService.generateInvoice(
+            subscriptionId, userEmail);
+
+    return ResponseEntity.ok(new InvoiceResponse(invoice));
+}
 
 
 

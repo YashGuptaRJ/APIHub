@@ -1,27 +1,17 @@
-
 import { useEffect, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { Search, ArrowUpRight, Star, Zap, CloudSun, CreditCard, Newspaper, MapPin, ShieldCheck, Heart, X } from 'lucide-react'
+import { Search, ArrowUpRight, Zap, CloudSun, CreditCard, Newspaper, MapPin, ShieldCheck, Heart, X } from 'lucide-react'
+import { api as http } from '../../context/AuthContext'
+import { errorMessage } from '../../utils/format'
 import './explore-apis.css'
 
-const categories = ['All APIs', 'Weather', 'Payments', 'Finance', 'News', 'Maps', 'AI & ML']
+const ALL = 'All APIs'
+const icons = { weather: CloudSun, payments: CreditCard, finance: ShieldCheck, news: Newspaper, maps: MapPin }
+const iconFor = (category) => icons[category?.toLowerCase()] ?? Zap
 
-// Sample data: [id, name, category, description, icon, price, rating, requests, tag]
-const apiData = [
-  [1, 'Weather Intelligence API', 'Weather', 'Real-time weather forecasts, historical climate data and location-based weather insights.', CloudSun, 149, 4.9, '2.4M', 'POPULAR'],
-  [2, 'Secure Payment API', 'Payments', 'A reliable payment processing API with transaction verification and payment tracking.', CreditCard, 299, 4.8, '1.8M', 'TRENDING'],
-  [3, 'Global News API', 'News', 'Access global headlines, breaking news and categorized articles from multiple sources.', Newspaper, 99, 4.7, '980K', ''],
-  [4, 'GeoLocation API', 'Maps', 'Accurate geolocation, reverse geocoding and location intelligence for your applications.', MapPin, 199, 4.8, '1.2M', ''],
-  [5, 'AI Text Intelligence API', 'AI & ML', 'Powerful text analysis, sentiment detection and intelligent language processing.', Zap, 399, 4.9, '760K', 'NEW'],
-  [6, 'Market Data API', 'Finance', 'Financial market insights, currency information and real-time market data.', ShieldCheck, 249, 4.6, '540K', ''],
-].map(([id, name, category, description, icon, price, rating, requests, tag]) =>
-  ({ id, name, category, description, icon, price, rating, requests, tag }))
-
-const count = (v) => parseFloat(v) * (v.endsWith('M') ? 1e6 : 1e3)
 const sorters = {
-  popular: (a, b) => count(b.requests) - count(a.requests),
-  rating: (a, b) => b.rating - a.rating,
-  price: (a, b) => a.price - b.price,
+  newest: (a, b) => b.id - a.id,
+  name: (a, b) => a.name.localeCompare(b.name),
 }
 
 function loadFavorites() {
@@ -32,8 +22,11 @@ export default function ExploreApis() {
   const [params, setParams] = useSearchParams()
   const search = params.get('q') ?? ''
   const setSearch = (q) => setParams(q ? { q } : {}, { replace: true })
-  const [category, setCategory] = useState('All APIs')
-  const [sortBy, setSortBy] = useState('popular')
+  const [category, setCategory] = useState(ALL)
+  const [sortBy, setSortBy] = useState('newest')
+  const [apis, setApis] = useState(null)
+  const [error, setError] = useState('')
+  const [version, setVersion] = useState(0)
   const [favorites, setFavorites] = useState(loadFavorites)
   const [selected, setSelected] = useState(null)
   const input = useRef(null)
@@ -52,9 +45,22 @@ export default function ExploreApis() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  useEffect(() => {
+    let active = true
+    http.get('/api/apis')
+      .then(({ data }) => {
+        if (!active) return
+        setApis(data)
+        setError('')
+      })
+      .catch((e) => active && setError(errorMessage(e, 'Could not load APIs.')))
+    return () => { active = false }
+  }, [version])
+
+  const categories = [ALL, ...new Set((apis ?? []).map((a) => a.category))]
   const term = search.trim().toLowerCase()
-  const results = apiData
-    .filter((a) => (category === 'All APIs' || a.category === category) &&
+  const results = (apis ?? [])
+    .filter((a) => (category === ALL || a.category === category) &&
       `${a.name} ${a.description} ${a.category}`.toLowerCase().includes(term))
     .sort(sorters[sortBy])
 
@@ -67,7 +73,7 @@ export default function ExploreApis() {
           <h1>Explore <span>APIs</span></h1>
           <p>Discover powerful APIs and integrate them into your applications.</p>
         </div>
-        <div className="mp-pill"><Zap size={15} /> {results.length} APIs available</div>
+        <div className="mp-pill"><Zap size={15} /> {apis ? results.length : '—'} APIs available</div>
       </div>
 
       <div className="mp-toolbar">
@@ -78,9 +84,8 @@ export default function ExploreApis() {
          
         </div>
         <select className="mp-pill" value={sortBy} onChange={(e) => setSortBy(e.target.value)} aria-label="Sort APIs">
-          <option value="popular">Most Popular</option>
-          <option value="rating">Top Rated</option>
-          <option value="price">Price: Low to High</option>
+          <option value="newest">Newest</option>
+          <option value="name">Name: A to Z</option>
         </select>
       </div>
 
@@ -92,14 +97,13 @@ export default function ExploreApis() {
 
       <div className="mp-grid">
         {results.map((api) => {
-          const Icon = api.icon
+          const Icon = iconFor(api.category)
           const liked = favorites.includes(api.id)
           return (
             <article className="mp-card" key={api.id}>
               <div className="mp-row">
                 <div className="mp-icon"><Icon size={22} /></div>
                 <div className="mp-actions">
-                  {api.tag && <span className="mp-tag">{api.tag}</span>}
                   <button className={liked ? 'mp-heart liked' : 'mp-heart'} onClick={() => toggle(api.id)}
                     aria-label="Toggle favorite" aria-pressed={liked}>
                     <Heart size={17} fill={liked ? 'currentColor' : 'none'} />
@@ -109,12 +113,8 @@ export default function ExploreApis() {
               <small>{api.category}</small>
               <h3>{api.name}</h3>
               <p>{api.description}</p>
-              <div className="mp-metrics">
-                <span><Star size={14} /> {api.rating}</span>
-                <span><Zap size={14} /> {api.requests} requests</span>
-              </div>
               <div className="mp-row mp-footer">
-                <span><strong>₹{api.price}</strong> /month</span>
+                <span>Plans and pricing inside</span>
                 <button className="mp-primary" onClick={() => setSelected(api)}>View Details <ArrowUpRight size={14} /></button>
               </div>
             </article>
@@ -122,11 +122,19 @@ export default function ExploreApis() {
         })}
       </div>
 
-      {results.length === 0 && (
+      {error && (
+        <div className="mp-card mp-empty" role="alert">
+          <p>{error}</p>
+          <button className="mp-primary" onClick={() => setVersion((v) => v + 1)}>Retry</button>
+        </div>
+      )}
+      {!apis && !error && <div className="mp-card mp-empty">Loading APIs…</div>}
+
+      {apis && results.length === 0 && (
         <div className="mp-card mp-empty">
           <h3>No APIs found</h3>
           <p>Try another search term or category.</p>
-          <button className="mp-primary" onClick={() => { setSearch(''); setCategory('All APIs') }}>Clear filters</button>
+          <button className="mp-primary" onClick={() => { setSearch(''); setCategory(ALL) }}>Clear filters</button>
         </div>
       )}
 
@@ -139,8 +147,8 @@ export default function ExploreApis() {
               <button className="mp-heart" onClick={() => setSelected(null)} aria-label="Close"><X size={17} /></button>
             </div>
             <p>{selected.description}</p>
-            <p>{selected.category} · {selected.rating} rating · {selected.requests} requests · ₹{selected.price}/month</p>
-            <Link to="/subscriptions" className="mp-primary">View subscriptions</Link>
+            <p>{selected.category}</p>
+            <Link to={`/explore/${selected.id}/plans`} className="mp-primary">View plans</Link>
           </div>
         </div>
       )}

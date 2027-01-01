@@ -1,8 +1,6 @@
+import PublishApi from '../provider/PublishApi'
+import MyApis from '../provider/MyApis'
+
 export default function ProviderSection({ title }) {
-  return (
-    <div>
-      <h1>{title}</h1>
-      <p>This section is coming soon.</p>
-    </div>
-  )
+  return title === 'Publish API' ? <PublishApi /> : <MyApis />
 }

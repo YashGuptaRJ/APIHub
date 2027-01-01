@@ -1,3 +1,4 @@
+
 package com.apihub.core.controller;
 
 import java.util.List;
@@ -8,88 +9,74 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
-import com.apihub.core.entity.Plan;
+import com.apihub.core.dto.RemotePlanRequest;
+import com.apihub.core.dto.RemotePlanResponse;
 import com.apihub.core.service.PlanService;
 
 @RestController
 @RequestMapping("/api/apis/{apiId}/plans")
 public class PlanController {
 
-    private final PlanService planService;
+	private final PlanService planService;
 
-    public PlanController(PlanService planService) {
-        this.planService = planService;
-    }
+	public PlanController(PlanService planService) {
+		this.planService = planService;
+	}
 
-    @PostMapping
-    @PreAuthorize("hasRole('API_PROVIDER')")
-    public ResponseEntity<Plan> createPlan(
-            @PathVariable Long apiId,
-            @RequestBody Plan plan) {
+	@PostMapping
+	@PreAuthorize("hasRole('API_PROVIDER')")
+	public ResponseEntity<RemotePlanResponse> createPlan(@PathVariable Long apiId,
+			@RequestBody RemotePlanRequest plan) {
 
-        Authentication authentication =
-                SecurityContextHolder.getContext().getAuthentication();
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-        String providerEmail = authentication.getName();
+		String providerEmail = authentication.getName();
 
-        Plan savedPlan = planService.createPlan(
-                apiId, plan, providerEmail);
+		RemotePlanResponse savedPlan = planService.createPlan(apiId, plan, providerEmail);
 
-        return ResponseEntity.ok(savedPlan);
-    }
-    
-       @GetMapping
-       public ResponseEntity<List<Plan>> getPlans(@PathVariable Long apiId) {
+		return ResponseEntity.ok(savedPlan);
+	}
 
-            List<Plan> plans = planService.getPlansByApiId(apiId);
+	@GetMapping
+	public ResponseEntity<List<RemotePlanResponse>> getPlans(@PathVariable Long apiId) {
 
-            return ResponseEntity.ok(plans);
-      }
-       
-       @GetMapping("/{planId}")
-       public ResponseEntity<Plan> getPlanById(
-               @PathVariable Long apiId,
-               @PathVariable Long planId) {
+		List<RemotePlanResponse> plans = planService.getPlansByApiId(apiId);
 
-           Plan plan = planService.getPlanById(planId);
+		return ResponseEntity.ok(plans);
+	}
 
-           return ResponseEntity.ok(plan);
-       }
-       
-       
-                @PutMapping("/{planId}")
-                @PreAuthorize("hasRole('API_PROVIDER')")
-                public ResponseEntity<Plan> updatePlan(
-                                                           @PathVariable Long apiId,
-                                                           @PathVariable Long planId,
-                                                           @RequestBody  Plan updatedPlan) {
+	@GetMapping("/{planId}")
+	public ResponseEntity<RemotePlanResponse> getPlanById(@PathVariable Long apiId, @PathVariable Long planId) {
 
-           Authentication authentication =
-                  SecurityContextHolder.getContext().getAuthentication();
+		RemotePlanResponse plan = planService.getPlanById(apiId, planId);
 
-           String providerEmail = authentication.getName();
+		return ResponseEntity.ok(plan);
+	}
 
-           Plan plan = planService.updatePlan(apiId, planId, updatedPlan, providerEmail);
+	@PutMapping("/{planId}")
+	@PreAuthorize("hasRole('API_PROVIDER')")
+	public ResponseEntity<RemotePlanResponse> updatePlan(@PathVariable Long apiId, @PathVariable Long planId,
+			@RequestBody RemotePlanRequest updatedPlan) {
 
-           return ResponseEntity.ok(plan);
-       }
-                
-                
-                
-                @DeleteMapping("/{planId}")
-                @PreAuthorize("hasRole('API_PROVIDER')")
-                public ResponseEntity<String> deletePlan(
-                        @PathVariable Long apiId,
-                        @PathVariable Long planId) {
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
-                    Authentication authentication =
-                            SecurityContextHolder.getContext().getAuthentication();
+		String providerEmail = authentication.getName();
 
-                    String providerEmail = authentication.getName();
+		RemotePlanResponse plan = planService.updatePlan(apiId, planId, updatedPlan, providerEmail);
 
-                    planService.deletePlan(apiId, planId, providerEmail);
+		return ResponseEntity.ok(plan);
+	}
 
-                    return ResponseEntity.ok("Plan deleted successfully");
-                }
-       
+	@DeleteMapping("/{planId}")
+	@PreAuthorize("hasRole('API_PROVIDER')")
+	public ResponseEntity<String> deletePlan(@PathVariable Long apiId, @PathVariable Long planId) {
+
+		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+
+		String providerEmail = authentication.getName();
+
+		planService.deletePlan(apiId, planId, providerEmail);
+
+		return ResponseEntity.ok("Plan deleted successfully");
+	}
 }

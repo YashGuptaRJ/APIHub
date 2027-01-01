@@ -10,6 +10,7 @@ import AdminDashboard from './pages/admin/AdminDashboard'
 import DashboardLayout from './layouts/DashboardLayout'
 import DashboardOverview from './pages/user/DashboardOverview'
 import ExploreApis from './pages/user/ExploreApis'
+import ApiPlans from './pages/user/ApiPlans'
 import PublicDocs from './pages/docs/PublicDocs'
 import MyApiKeys from './pages/user/MyApiKeys'
 import MySubscriptions from './pages/user/MySubscriptions'
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/checkout" element={page(<PaymentCheckout />, ['USER'])} />
           <Route path="/dashboard" element={page(<DashboardOverview />)} />
           <Route path="/explore" element={page(<ExploreApis />)} />
+          <Route path="/explore/:apiId/plans" element={page(<ApiPlans />)} />
           <Route path="/docs" element={<PublicDocs />} />
           <Route path="/documentation" element={<Navigate to="/docs" replace />} />
           <Route path="/keys" element={page(<MyApiKeys />)} />

@@ -37,6 +37,7 @@ public class PaymentService {
 	private final InvoiceRepository invoiceRepository;
 	private final RazorpayClient razorpayClient;
 	private final RazorpayWebhookEventRepository webhookEventRepository;
+	private final SubscriptionServiceClient subscriptionServiceClient;
 
 	@Value("${razorpay.webhook.secret}")
 	private String razorpayWebhookSecret;
@@ -45,11 +46,13 @@ public class PaymentService {
 	private String razorpayKeySecret;
 
 	public PaymentService(PaymentRepository paymentRepository, InvoiceRepository invoiceRepository,
-			RazorpayClient razorpayClient, RazorpayWebhookEventRepository webhookEventRepository) {
+			RazorpayClient razorpayClient, RazorpayWebhookEventRepository webhookEventRepository,
+			SubscriptionServiceClient subscriptionServiceClient) {
 
 		this.paymentRepository = paymentRepository;
 		this.invoiceRepository = invoiceRepository;
 		this.razorpayClient = razorpayClient;
+		this.subscriptionServiceClient = subscriptionServiceClient;
 		this.webhookEventRepository = webhookEventRepository;
 	}
 
@@ -312,7 +315,7 @@ public class PaymentService {
 
 		// Activate only PENDING subscriptions.
 		// Never reactivate a CANCELLED subscription automatically.
-		activateSubscriptionAfterPayment(subscription, now);
+		activateSubscriptionAfterPayment(subscription);
 
 		paymentRepository.save(payment);
 		invoiceRepository.save(invoice);
@@ -321,16 +324,11 @@ public class PaymentService {
 	}
 
 	// Activate subscription only after successful payment
-	private void activateSubscriptionAfterPayment(Subscription subscription, LocalDateTime now) {
+	private void activateSubscriptionAfterPayment(Subscription subscription) {
 
-		if ("PENDING".equalsIgnoreCase(subscription.getStatus())) {
-
-			subscription.setStartDate(now);
-
-			subscription.setEndDate(now.plusDays(subscription.getPlan().getDurationDays()));
-
-			subscription.setStatus("ACTIVE");
-		}
+	    if ("PENDING".equalsIgnoreCase(subscription.getStatus())) {
+	        subscriptionServiceClient.activateSubscription(subscription.getId());
+	    }
 	}
 
 	// Disable old manual simulation endpoints
@@ -446,7 +444,7 @@ public class PaymentService {
 					invoice.setPaidAt(now);
 
 					// Do not reactivate cancelled subscriptions
-					activateSubscriptionAfterPayment(subscription, now);
+					activateSubscriptionAfterPayment(subscription);
 
 					paymentRepository.save(payment);
 					invoiceRepository.save(invoice);

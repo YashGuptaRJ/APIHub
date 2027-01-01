@@ -1,126 +1,109 @@
+
 package com.apihub.core.service;
 
 import java.util.List;
 
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 
+import com.apihub.core.dto.RemotePlanRequest;
+import com.apihub.core.dto.RemotePlanResponse;
 import com.apihub.core.entity.Api;
-import com.apihub.core.entity.Plan;
 import com.apihub.core.entity.User;
+import com.apihub.core.exception.BadRequestException;
 import com.apihub.core.repository.ApiRepository;
-import com.apihub.core.repository.PlanRepository;
 import com.apihub.core.repository.UserRepository;
 
 @Service
 public class PlanService {
 
-    private final PlanRepository planRepository;
-    private final ApiRepository apiRepository;
-    private final UserRepository userRepository;
+	private final ApiRepository apiRepository;
+	private final UserRepository userRepository;
+	private final SubscriptionServiceClient subscriptionServiceClient;
 
-    public PlanService(PlanRepository planRepository,
-                       ApiRepository apiRepository,
-                       UserRepository userRepository) {
+	public PlanService(ApiRepository apiRepository, UserRepository userRepository,
+			SubscriptionServiceClient subscriptionServiceClient) {
 
-        this.planRepository = planRepository;
-        this.apiRepository = apiRepository;
-        this.userRepository = userRepository;
-    }
+		this.apiRepository = apiRepository;
+		this.userRepository = userRepository;
+		this.subscriptionServiceClient = subscriptionServiceClient;
+	}
 
-    public Plan createPlan(Long apiId, Plan plan, String providerEmail) {
+	public RemotePlanResponse createPlan(Long apiId, RemotePlanRequest request, String providerEmail) {
 
-        User provider = userRepository.findByEmail(providerEmail)
-                .orElseThrow(() -> new RuntimeException("Provider not found"));
+		User provider = userRepository.findByEmail(providerEmail)
+				.orElseThrow(() -> new BadRequestException("Provider not found"));
 
-        Api api = apiRepository.findByIdAndProviderId(apiId, provider.getId())
-                .orElseThrow(() -> new RuntimeException(
-                        "API not found or you are not the owner"));
+		Api api = apiRepository.findById(apiId).orElseThrow(() -> new BadRequestException("API not found"));
 
-        if (!api.getStatus().equals("APPROVED")) {
-            throw new RuntimeException(
-                    "Plans can only be created for APPROVED APIs");
-        }
+		if (!api.getProvider().getId().equals(provider.getId())) {
+			throw new AccessDeniedException("You are not the owner of this API");
+		}
 
-        plan.setApi(api);
+		if (!"APPROVED".equalsIgnoreCase(api.getStatus())) {
+			throw new BadRequestException("Plans can only be created for APPROVED APIs");
+		}
 
-        return planRepository.save(plan);
-    }
+		RemotePlanRequest remoteRequest = new RemotePlanRequest(request.planName(), request.requestLimit(),
+				request.durationDays(), request.price(), request.extraChargePerThousandRequests(), apiId);
 
+		return subscriptionServiceClient.createPlan(remoteRequest);
+	}
 
-    //This ensures consumers can only view plans for approved APIs.
-    public List<Plan> getPlansByApiId(Long apiId) {
+	public List<RemotePlanResponse> getPlansByApiId(Long apiId) {
 
-        Api api = apiRepository.findById(apiId)
-                .orElseThrow(() -> new RuntimeException("API not found"));
+		Api api = apiRepository.findById(apiId).orElseThrow(() -> new BadRequestException("API not found"));
 
-        if (!api.getStatus().equals("APPROVED")) {
-            throw new RuntimeException("API is not approved");
-        }
+		if (!"APPROVED".equalsIgnoreCase(api.getStatus())) {
+			throw new BadRequestException("API is not approved");
+		}
 
-        return planRepository.findByApiId(apiId);
-    }
+		return subscriptionServiceClient.getPlansByApiId(apiId);
+	}
 
+	public RemotePlanResponse getPlanById(Long apiId, Long planId) {
 
-       public Plan getPlanById(Long planId) {
+		RemotePlanResponse plan = subscriptionServiceClient.getPlanById(planId);
 
-        return planRepository.findById(planId)
-                .orElseThrow(() -> new RuntimeException("Plan not found"));
-       }
+		if (plan == null || !plan.apiId().equals(apiId)) {
+			throw new BadRequestException("Plan does not belong to this API");
+		}
 
+		return plan;
+	}
 
+	public RemotePlanResponse updatePlan(Long apiId, Long planId, RemotePlanRequest updatedPlan, String providerEmail) {
 
+		User provider = userRepository.findByEmail(providerEmail)
+				.orElseThrow(() -> new BadRequestException("Provider not found"));
 
-              public Plan updatePlan(Long apiId, Long planId, Plan updatedPlan, String providerEmail) {
+		Api api = apiRepository.findById(apiId).orElseThrow(() -> new BadRequestException("API not found"));
 
-                  User provider = userRepository.findByEmail(providerEmail)
-                 .orElseThrow(() -> new RuntimeException("Provider not found"));
+		if (!api.getProvider().getId().equals(provider.getId())) {
+			throw new AccessDeniedException("You are not the owner of this API");
+		}
 
-                 Api api = apiRepository.findByIdAndProviderId(apiId, provider.getId())
-                .orElseThrow(() -> new RuntimeException(
-                    "API not found or you are not the owner"));
+		getPlanById(apiId, planId);
 
-              Plan existingPlan = planRepository.findByIdAndApiId(planId, apiId)
-             .orElseThrow(() -> new RuntimeException("Plan not found"));
+		RemotePlanRequest request = new RemotePlanRequest(updatedPlan.planName(), updatedPlan.requestLimit(),
+				updatedPlan.durationDays(), updatedPlan.price(), updatedPlan.extraChargePerThousandRequests(), apiId);
 
+		return subscriptionServiceClient.updatePlan(planId, request);
+	}
 
+	public void deletePlan(Long apiId, Long planId, String providerEmail) {
 
+		User provider = userRepository.findByEmail(providerEmail)
+				.orElseThrow(() -> new BadRequestException("Provider not found"));
 
-                    existingPlan.setPlanName(updatedPlan.getPlanName());
-                     existingPlan.setPrice(updatedPlan.getPrice());
-                    existingPlan.setRequestLimit(updatedPlan.getRequestLimit());
-                    existingPlan.setDurationDays(updatedPlan.getDurationDays());
+		Api api = apiRepository.findById(apiId).orElseThrow(() -> new BadRequestException("API not found"));
 
-                    existingPlan.setExtraChargePerThousandRequests(
-        updatedPlan.getExtraChargePerThousandRequests()
-    );
+		if (!api.getProvider().getId().equals(provider.getId())) {
+			throw new AccessDeniedException("You are not the owner of this API");
+		}
 
-                   return planRepository.save(existingPlan);
+		getPlanById(apiId, planId);
 
-       }
-
-
-              //Provider exists
-              //API belongs to the logged-in provider.
-              //Plan belongs to that API.
-              // then //delete the plan by the id
-              public void deletePlan(Long apiId, Long planId, String providerEmail) {
-
-        User provider = userRepository.findByEmail(providerEmail)
-                .orElseThrow(() -> new RuntimeException("Provider not found"));
-
-        apiRepository.findByIdAndProviderId(apiId, provider.getId())
-                .orElseThrow(() -> new RuntimeException(
-                        "API not found or you are not the owner"));
-
-        Plan existingPlan = planRepository.findByIdAndApiId(planId, apiId)
-                .orElseThrow(() -> new RuntimeException("Plan not found"));
-
-        planRepository.delete(existingPlan);
-    }
-
-
-
-
-
-
+		subscriptionServiceClient.deletePlan(planId);
+	}
 }

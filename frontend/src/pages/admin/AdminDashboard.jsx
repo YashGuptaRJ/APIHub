@@ -1,6 +1,7 @@
 import { NavLink, useParams } from 'react-router-dom'
 import { CodeXml } from 'lucide-react'
 import Topbar from '../../components/navigation/Topbar'
+import ApiApprovals from './ApiApprovals'
 import '../../styles/dashboard-layout.css'
 import '../../styles/sidebar.css'
 
@@ -22,7 +23,7 @@ export default function AdminDashboard() {
         <Topbar />
         <main className="dashboard-content">
           <h1>{sections[section] ?? 'Not found'}</h1>
-          <p>This section is coming soon.</p>
+          {section === 'approvals' ? <ApiApprovals /> : <p>This section is coming soon.</p>}
         </main>
       </div>
     </div>

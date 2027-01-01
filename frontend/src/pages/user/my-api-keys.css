@@ -29,3 +29,8 @@
 .keys-danger{display:flex;align-items:center;gap:6px;padding:7px 13px;border:1px solid #5a2a30;border-radius:99px;background:none;color:#ff9aa4;font-size:12px}
 .keys-empty{text-align:center;color:#a4a8b0;font-size:13px;padding:40px 18px}
 @media(max-width:760px){.keys-stats{grid-template-columns:minmax(0,1fr)}}
+.keys button:disabled{opacity:.5;cursor:not-allowed}
+.keys-select{flex:1;min-width:0;height:40px;padding:0 14px;border:1px solid #262a30;border-radius:9px;background:#0b0d10;color:#fff;font:inherit;font-size:13px}
+.keys-select:focus{border-color:#c5f946}
+.keys p a{color:#c5f946}
+.keys-retry{justify-self:center}

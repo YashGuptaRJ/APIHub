@@ -1,6 +1,8 @@
 
+
 package com.apihub.core.repository;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -12,28 +14,48 @@ import com.apihub.core.entity.Subscription;
 
 public interface SubscriptionRepository extends JpaRepository<Subscription, Long> {
 
-	List<Subscription> findByUserId(Long userId);
+    List<Subscription> findByUserId(Long userId);
 
-	List<Subscription> findByStatus(String status);
+    List<Subscription> findByStatus(String status);
 
-	// Subscription ID and User ID dono match hone chahiye
-	Optional<Subscription> findByIdAndUserId(Long id, Long userId);
+    Optional<Subscription> findByIdAndUserId(Long id, Long userId);
 
-	// Existing method - InvoiceService ke liye
-	@Query("""
-			SELECT s FROM Subscription s
-			JOIN FETCH s.plan
-			JOIN FETCH s.user
-			WHERE s.id = :subscriptionId
-			""")
-	Optional<Subscription> findByIdWithPlan(@Param("subscriptionId") Long subscriptionId);
+    // Find existing pending subscription for the same API.
+    Optional<Subscription> findFirstByUserIdAndPlanApiIdAndStatusOrderByIdDesc(
+            Long userId, Long apiId, String status);
 
-	// Subscription ke saath Plan aur API details bhi fetch hongi
-	@Query("""
-			SELECT s FROM Subscription s
-			JOIN FETCH s.plan p
-			JOIN FETCH p.api
-			WHERE s.user.id = :userId
-			""")
-	List<Subscription> findByUserIdWithPlanAndApi(@Param("userId") Long userId);
+    // Check active and unexpired subscription for the same API.
+
+@Query("""
+        SELECT s FROM Subscription s
+        WHERE s.user.id = :userId
+        AND s.plan.api.id = :apiId
+        AND UPPER(s.status) = 'ACTIVE'
+        AND s.endDate > :now
+        """)
+List<Subscription> findActiveSubscription(
+        @Param("userId") Long userId,
+        @Param("apiId") Long apiId,
+        @Param("now") LocalDateTime now);
+
+
+    // Existing invoice service method.
+    @Query("""
+            SELECT s FROM Subscription s
+            JOIN FETCH s.plan
+            JOIN FETCH s.user
+            WHERE s.id = :subscriptionId
+            """)
+    Optional<Subscription> findByIdWithPlan(
+            @Param("subscriptionId") Long subscriptionId);
+
+    // Fetch subscriptions with plan and API details.
+    @Query("""
+            SELECT s FROM Subscription s
+            JOIN FETCH s.plan p
+            JOIN FETCH p.api
+            WHERE s.user.id = :userId
+            """)
+    List<Subscription> findByUserIdWithPlanAndApi(
+            @Param("userId") Long userId);
 }

@@ -10,7 +10,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import com.apihub.core.dto.SubscriptionResponse;
-import com.apihub.core.entity.Subscription;
+import com.apihub.core.dto.RemoteSubscriptionResponse;
 import com.apihub.core.service.SubscriptionService;
 
 @RestController
@@ -26,13 +26,13 @@ public class SubscriptionController {
 	// Create Subscription
 	@PostMapping("/{planId}")
 	@PreAuthorize("hasRole('USER')")
-	public ResponseEntity<Subscription> createSubscription(@PathVariable Long planId) {
+	public ResponseEntity<RemoteSubscriptionResponse> createSubscription(@PathVariable Long planId) {
 
 		Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
 
 		String userEmail = authentication.getName();
 
-		Subscription subscription = subscriptionService.createSubscription(planId, userEmail);
+		RemoteSubscriptionResponse subscription = subscriptionService.createSubscription(planId, userEmail);
 
 		return ResponseEntity.ok(subscription);
 	}

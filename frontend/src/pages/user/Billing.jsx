@@ -32,13 +32,13 @@ export default function Billing() {
           const res = await invoiceService.getMyInvoices(s.subscriptionId)
           return res.data.map((i) => ({ ...i, sub: s }))
         }))
-        const invoices = invoiceLists.flat()
+        const invoices = invoiceLists.flat().sort((a, b) => b.id - a.id)
         const histories = await Promise.all(invoices.map(async (i) => {
           const res = await paymentService.getPaymentHistory(i.id)
           return res.data.map((p) => ({ ...p, invoiceNumber: i.invoiceNumber }))
         }))
         if (!active) return
-        setData({ subs, invoices, payments: histories.flat() })
+        setData({ subs, invoices, payments: histories.flat().sort((a, b) => b.id - a.id) })
         setFailed(false)
         setUpdatedAt(new Date())
       } catch (e) {
@@ -61,10 +61,10 @@ export default function Billing() {
     setError('')
     try {
       await invoiceService.generateInvoice(subscriptionId)
-      setVersion((v) => v + 1)
     } catch (e) {
       setError(errorMessage(e, 'Could not generate the invoice.'))
     } finally {
+      setVersion((v) => v + 1) // also picks up an invoice that already existed
       setBusy(false)
     }
   }

@@ -21,3 +21,4 @@
 .pay-row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #1d2025;font-size:12px}
 @keyframes pay-in{from{opacity:0;transform:translateY(8px)}}
 @media(prefers-reduced-motion:reduce){.pay-card,.pay-status{animation:none}}
+.pay-status a{color:#c5f946;font-size:13px}
