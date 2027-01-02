@@ -36,4 +36,8 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     Optional<Payment> findFirstByInvoiceIdAndStatusOrderByIdDesc(
             Long invoiceId, String status);
+
+    // Scalar query: finds the owner without loading stale entities before the lock
+    @Query("SELECT p.invoice.subscription.user.email FROM Payment p WHERE p.gatewayOrderId = :orderId")
+    Optional<String> findOwnerEmailByGatewayOrderId(@Param("orderId") String orderId);
 }

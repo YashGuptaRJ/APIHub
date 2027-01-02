@@ -1,16 +1,25 @@
+
 package com.apihub.core.repository;
 
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
 import com.apihub.core.entity.User;
 
-/*
- * User →  batata hai ki Kis Entity ke saath kaam karna hai.
-*  Long →  User ka ID kis data type ka hai.
-* JpaRepository → Ready-made database operations provide karta hai.*/
+import jakarta.persistence.LockModeType;
 
-public interface UserRepository extends JpaRepository<User, Long>{
-   boolean existsByEmail(String Email);
-   Optional<User>findByEmail(String Email);
+public interface UserRepository extends JpaRepository<User, Long> {
+
+    boolean existsByEmail(String email);
+
+    Optional<User> findByEmail(String email);
+
+    // Lock user row during payment processing.
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT u FROM User u WHERE u.email = :email")
+    Optional<User> findByEmailForUpdate(@Param("email") String email);
 }
